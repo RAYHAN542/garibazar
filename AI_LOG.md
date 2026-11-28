@@ -94,3 +94,4 @@
 2026-11-28 | claude | সার্চ-অ্যালার্টের মডেল তালিকায় ট্রাক, পিকআপ, ভেকু ও আরও বাইক যোগ | src/utils/savedSearches.ts
 2026-11-28 | claude | পছন্দের অ্যালার্টে মডেল নম্বর (407, 1109, R15) ব্র্যান্ডসহ মিলবে (Supabase migration matching_devices_model_numbers) | DB only
 2026-11-23 | claude | Facebook auto-post limited to 1 per day (MAX_PER_DAY=1 in workflow env) | .github/workflows/fb-comment-bot.yml
+2026-11-29 | claude | FB comment bot: log how many comments older than 24h have no page reply (stat.oldNoReply), no behaviour change | scripts/fb-comment-bot.mjs

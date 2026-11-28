@@ -185,14 +185,18 @@ console.log(`Likes: ${DRY_RUN ? "would like" : "liked"} ${liked}`);
 
 // 3) reply to everything that has no page reply yet
 let done = 0;
-const stat = { own: 0, noReply: 0, old: 0, replied: 0 };
+const stat = { own: 0, noReply: 0, old: 0, oldNoReply: 0, replied: 0 };
 const kinds = { price: 0, number: 0, sell: 0, other: 0 };
 for (const c of comments) {
   if (done >= MAX_REPLIES) break;
   if (c.from?.id === PAGE_ID) { stat.own++; continue; }
   if (c.can_comment === false) { stat.noReply++; continue; }
   const ageH = (Date.now() - new Date(c.created_time).getTime()) / 3600000;
-  if (ageH > MAX_AGE_HOURS) { stat.old++; continue; }
+  if (ageH > MAX_AGE_HOURS) {
+    stat.old++;
+    if (!(c.comments?.data || []).some((r) => r.from?.id === PAGE_ID || /garibazar/i.test(r.message || ""))) stat.oldNoReply++;
+    continue;
+  }
   const replied = (c.comments?.data || []).some(
     (r) => r.from?.id === PAGE_ID || /garibazar/i.test(r.message || "")
   );
