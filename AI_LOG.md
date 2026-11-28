@@ -96,3 +96,4 @@
 2026-11-23 | claude | Facebook auto-post limited to 1 per day (MAX_PER_DAY=1 in workflow env) | .github/workflows/fb-comment-bot.yml
 2026-11-29 | claude | FB comment bot: log how many comments older than 24h have no page reply (stat.oldNoReply), no behaviour change | scripts/fb-comment-bot.mjs
 2026-11-29 | claude | public/app-ads.txt-এ Liftoff (vungle.com) লাইন যোগ | public/app-ads.txt
+2026-11-29 | claude | android/app/build.gradle-এ Liftoff adapter vungle 7.7.8.1 merge, build #537 সবুজ | android/app/build.gradle
