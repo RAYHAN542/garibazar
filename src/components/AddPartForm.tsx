@@ -202,6 +202,10 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
   const [video, setVideo] = useState<VideoState | null>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const [videoLinkText, setVideoLinkText] = useState("");
+  // 🔗 লিংক-মোডে (YouTube/Facebook) শুধু লিংক দিলেই পোস্ট হয়: বিবরণ, ছবি, (লগইন থাকলে) ফোন নম্বর -- কিছুই বাধ্যতামূলক নয়।
+  // লগইন ছাড়া ইউজারের ফোন নম্বর লাগে, কারণ ওই নম্বর দিয়েই তার অ্যাকাউন্ট খোলা হয়।
+  const linkOnly = mode === "video" && videoSource === "link";
+  const phoneOptional = linkOnly && !!currentUser;
   const videoJobRef = useRef(0);
   // 🔧 (2026-10-01) ফর্মটা বড়, আর submit বাটন একদম নিচে। আগে error শুধু
   // ফর্মের সবার উপরে দেখানো হতো -- ইউজার নিচে scroll করে থেকে submit চাপলে
@@ -425,13 +429,13 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!description.trim()) {
+    if (!linkOnly && !description.trim()) {
       showError(language === "bn" ? "অনুগ্রহ করে বিবরণ লিখুন" : "Please write a description");
       return;
     }
 
     const cleanPhoneDigits = toEnglishDigits(phone).replace(/\D/g, "");
-    if (!validateBanglaPhone(cleanPhoneDigits)) {
+    if (!(phoneOptional && cleanPhoneDigits === "") && !validateBanglaPhone(cleanPhoneDigits)) {
       showError(language === "bn" ? "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন" : "Enter a valid 11-digit phone number");
       return;
     }
@@ -448,7 +452,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
 
     const uploadedUrls = images.filter(img => img.status === "success" && img.url).map(img => img.url as string);
     if (!currentUser) {
-      if (images.length === 0) {
+      if (images.length === 0 && !linkOnly) {
         showError(language === "bn" ? "কমপক্ষে একটি ছবি দিন" : "Please add at least one photo");
         return;
       }
@@ -489,7 +493,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
       return;
     }
 
-    if (uploadedUrls.length === 0) {
+    if (uploadedUrls.length === 0 && !linkOnly) {
       showError(language === "bn" ? "কমপক্ষে একটি ছবি সফলভাবে আপলোড হতে হবে" : "At least one image must be successfully uploaded");
       return;
     }
@@ -512,6 +516,16 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
       showError(language === "bn" ? "ভিডিও আপলোড হয়নি। ভিডিও মুছে আবার দিন।" : "Video upload failed. Remove the video and add it again.");
       return;
     }
+    if (uploadedUrls.length === 0 && linkOnly) {
+      // ছবি/থাম্বনেইল না থাকলে (Facebook লিংক) একটা সাধারণ কভার বানিয়ে আপলোড
+      try {
+        const ph = await makePlaceholderPoster();
+        const { blob: phBlob } = await compressImageToBlob(ph);
+        uploadedUrls.push(await uploadToCloudinary(phBlob));
+      } catch (e) {
+        console.error("placeholder cover failed", e);
+      }
+    }
     if (uploadedUrls.length === 0) {
       showError(language === "bn" ? "ছবি আপলোড হয়নি। ছবি মুছে আবার দিন।" : "Photo upload failed. Remove the photo and add it again.");
       return;
@@ -529,7 +543,10 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
     try {
       const cleanDesc = sanitizeText(description);
       // শিরোনাম: বিবরণ থেকে ব্র্যান্ড/মডেল/সাল খুঁজে (যেমন "Toyota Axio 2008"); না পেলে আগের মতো প্রথম লাইন।
-      const cleanTitle = sanitizeText(buildListingTitle(description, kind) || deriveTitleFromDescription(description));
+      const kindVideoTitle: Record<string, string> = language === "bn"
+        ? { car: "গাড়ির ভিডিও", bike: "বাইকের ভিডিও", truck: "ট্রাকের ভিডিও", heavy: "হেভি ইকুইপমেন্টের ভিডিও", parts: "পার্টসের ভিডিও" }
+        : { car: "Car video", bike: "Bike video", truck: "Truck video", heavy: "Heavy equipment video", parts: "Parts video" };
+      const cleanTitle = sanitizeText(buildListingTitle(description, kind) || deriveTitleFromDescription(description)) || kindVideoTitle[kind] || "Video";
       const cleanPrice = price ? String(validatePriceInput(price)) : "0";
       const detectedLocation = detectLocationFromText(description) || "Bangladesh";
       const cleanPhone = sanitizeText(cleanPhoneDigits);
@@ -552,7 +569,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
           sub_category: normalizedSubCategory,
           brand: "",
           price: parseFloat(cleanPrice) || 0,
-          description: cleanDesc,
+          description: cleanDesc || cleanTitle,
           location: detectedLocation,
           images: uploadedUrls,
           seller_id: sellerUid,
@@ -571,7 +588,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
       // ফোন নম্বর আলাদা টেবিলে — মূল listings টেবিলে না রাখায় সেটা পাবলিক
       // select policy-র আওতায় পড়ে না, তাই কেউ লগইন ছাড়া bulk স্ক্র্যাপ
       // করে সব সেলারের নম্বর নিতে পারবে না।
-      const { error: contactError } = await supabase
+      const { error: contactError } = !cleanPhone ? { error: null } : await supabase
         .from("listing_contacts")
         .insert({
           listing_id: insertedListing.id,
@@ -613,7 +630,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
           location: detectedLocation,
           category: parentCategory,
           subCategory: normalizedSubCategory,
-          description: cleanDesc,
+          description: cleanDesc || cleanTitle,
           contactNumber: cleanPhone,
           sellerId: sellerUid,
           sellerName: sellerDisplayName,
@@ -660,7 +677,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
         {(mode === "photo" || (mode === "video" && videoSource === "link" && parseVideoLink(videoLinkText)?.kind === "facebook")) && (
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-2">
-            {language === "bn" ? "ছবি যোগ করুন (সর্বোচ্চ ৫টি) *" : "Add Photos (Max 5) *"}
+            {language === "bn" ? (linkOnly ? "ছবি যোগ করুন (সর্বোচ্চ ৫টি) (ঐচ্ছিক)" : "ছবি যোগ করুন (সর্বোচ্চ ৫টি) *") : (linkOnly ? "Add Photos (Max 5) (optional)" : "Add Photos (Max 5) *")}
           </label>
           <div className="grid grid-cols-2 gap-3">
             {images.map((img, idx) => (
@@ -799,14 +816,14 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
 
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1">
-            {language === "bn" ? "যোগাযোগের মোবাইল নম্বর *" : "Contact Mobile Number *"}
+            {language === "bn" ? (phoneOptional ? "যোগাযোগের মোবাইল নম্বর (ঐচ্ছিক)" : "যোগাযোগের মোবাইল নম্বর *") : (phoneOptional ? "Contact Mobile Number (optional)" : "Contact Mobile Number *")}
           </label>
           <input type="tel" value={phone} onChange={(e) => setPhone(toEnglishDigits(e.target.value))} placeholder="01XXXXXXXXX" className="w-full px-3 py-2 border rounded-lg text-sm bg-white text-gray-900 focus:outline-none focus:border-orange-500" />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1">
-            {language === "bn" ? "বিবরণ লিখুন *" : "Write a Description *"}
+            {language === "bn" ? (linkOnly ? "বিবরণ (ঐচ্ছিক)" : "বিবরণ লিখুন *") : (linkOnly ? "Description (optional)" : "Write a Description *")}
           </label>
           <textarea
             value={description}
@@ -819,7 +836,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
                 : "Describe what you're selling — name, model, condition, and mention your district so buyers can find it..."
             }
             className="w-full px-3 py-2 border rounded-lg text-sm bg-white text-gray-900 focus:outline-none focus:border-orange-500"
-            required
+            required={!linkOnly}
           />
         </div>
 
