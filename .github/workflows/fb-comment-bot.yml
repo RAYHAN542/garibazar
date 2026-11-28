@@ -34,4 +34,5 @@ jobs:
           SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           IGNORE_WINDOW: "false"
+          MAX_PER_DAY: "1"
           DRY_RUN: ${{ vars.FB_POST_LIVE == 'true' && 'false' || 'true' }}
