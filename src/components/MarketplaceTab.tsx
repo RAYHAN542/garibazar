@@ -388,7 +388,21 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
               <div>
 
                 <div className="md:hidden flex items-center gap-1.5 mb-2 animate-[slide-down_0.2s_ease-out]">
-                  <div className="relative flex-1 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsInboxOpen(true)}
+                    className="relative p-2 w-10 h-10 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0 flex items-center justify-center"
+                    title={language === "bn" ? "নোটিফিকেশন" : "Notifications"}
+                  >
+                    <Bell className="w-5 h-5" />
+                    {unreadNotifCount > 0 && (
+                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center border border-white dark:border-slate-900">{unreadNotifCount > 99 ? "99+" : unreadNotifCount}</span>
+                    )}
+                    {unreadNotifCount === 0 && notifOff && (
+                      <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white dark:border-slate-900 animate-pulse"></span>
+                    )}
+                  </button>
+<div className="relative flex-1 min-w-0">
                     <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 pointer-events-none">
                       <Search className="w-4 h-4 text-amber-500" />
                     </span>
@@ -399,7 +413,7 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                       readOnly onClick={() => setIsSearchOpen(true)} onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter") appendSearchHistory(searchQuery); }}
                       placeholder={activeTranslations.searchPlaceholder}
-                      className="w-full pl-8 pr-[78px] py-2 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl text-[11px] focus:outline-none focus:ring-2 focus:ring-amber-500/15 text-slate-900 dark:text-white shadow-xs font-semibold transition hover:border-amber-550/30"
+                      className="w-full pl-8 pr-[118px] py-2 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl text-[11px] focus:outline-none focus:ring-2 focus:ring-amber-500/15 text-slate-900 dark:text-white shadow-xs font-semibold transition hover:border-amber-550/30"
                     />
                     <div className="absolute inset-y-0 right-0 flex items-center gap-1 pr-1.5">
                       {searchQuery.trim().length > 0 && (
@@ -416,38 +430,26 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                         <MapPin className="w-3 h-3 shrink-0" />
                         <span className="text-[9px] font-extrabold truncate">{getShortCityLabel(selectedCity, language)}</span>
                       </button>
-                    </div>
-                  </div>
-
-                  <button
+<button
                     onClick={() => setShowFilters(!showFilters)}
-                    className={`p-1.5 w-8 h-8 rounded-full border transition-all duration-200 flex items-center justify-center cursor-pointer shrink-0 relative ${
+                    className={`p-1 w-7 h-7 rounded-full border transition-all duration-200 flex items-center justify-center cursor-pointer shrink-0 relative ${
                       showFilters || selectedCategory !== "all" || selectedSubCategory !== "all"
                         ? "bg-amber-500 border-amber-500 text-slate-950 shadow-md scale-[0.98]"
                         : "bg-white dark:bg-slate-900 border-slate-150 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-amber-550/30 hover:text-amber-500"
                     }`}
                     title={language === "bn" ? "ফিল্টার পরিবর্তন" : "Toggle Filters"}
                   >
-                    <SlidersHorizontal className="w-4 h-4" />
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
                     {(selectedCategory !== "all" || selectedSubCategory !== "all" || selectedCity !== "all") && (
                       <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-rose-500 border-2 border-white dark:border-slate-950 rounded-full"></span>
                     )}
                   </button>
+                    </div>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setIsInboxOpen(true)}
-                    className="relative p-1.5 w-8 h-8 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0 flex items-center justify-center"
-                    title={language === "bn" ? "নোটিফিকেশন" : "Notifications"}
-                  >
-                    <Bell className="w-4 h-4" />
-                    {unreadNotifCount > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center border border-white dark:border-slate-900">{unreadNotifCount > 99 ? "99+" : unreadNotifCount}</span>
-                    )}
-                    {unreadNotifCount === 0 && notifOff && (
-                      <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white dark:border-slate-900 animate-pulse"></span>
-                    )}
-                  </button>
+                  
+
+                  
                 </div>
 
                 {(selectedCategory !== "all" || selectedSubCategory !== "all" || selectedCity !== "all") && (

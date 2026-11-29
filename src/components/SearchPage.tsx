@@ -289,29 +289,30 @@ export default function SearchPage({ language, listings, searchHistory, onSaveHi
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") submitQuery(); }}
             placeholder={bn ? "গাড়ি, মডেল বা পার্টস খুঁজুন..." : "Search cars, models or parts..."}
-            className="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            className="w-full pl-9 pr-[76px] py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/30"
           />
           {query.length > 0 && (
-            <button type="button" onClick={() => setQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer">
+            <button type="button" onClick={() => setQuery("")} className="absolute right-11 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           )}
-        </div>
-        <button
+<button
           type="button"
           onClick={() => { setDraft(filters); setSheetOpen(true); }}
-          className={`relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer border ${
+          className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer border ${
             activeCount > 0 ? "bg-amber-500 border-amber-500 text-slate-950" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
           }`}
           aria-label={bn ? "অ্যাডভান্সড সার্চ" : "Advanced search"}
         >
-          <SlidersHorizontal className="w-5 h-5" />
+          <SlidersHorizontal className="w-4 h-4" />
           {activeCount > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center">
               {activeCount}
             </span>
           )}
         </button>
+        </div>
+        
       </div>
 
       {/* Active filter chips */}

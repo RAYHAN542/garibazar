@@ -98,3 +98,4 @@
 2026-11-29 | claude | public/app-ads.txt-এ Liftoff (vungle.com) লাইন যোগ | public/app-ads.txt
 2026-11-29 | claude | android/app/build.gradle-এ Liftoff adapter vungle 7.7.8.1 merge, build #537 সবুজ | android/app/build.gradle
 2026-11-29 | claude-chat | ভিডিও-লিংক পোস্ট (YouTube/Facebook): শুধু লিংক বাধ্যতামূলক; বিবরণ ও ছবি ঐচ্ছিক, লগইন থাকলে ফোন নম্বরও ঐচ্ছিক (লগইন ছাড়া ফোন লাগে কারণ তা দিয়েই অ্যাকাউন্ট খোলে); বিবরণ না থাকলে শিরোনাম 'গাড়ির ভিডিও' ইত্যাদি ডিফল্ট; Facebook লিংকে ছবি না দিলে সাধারণ কভার (makePlaceholderPoster) নিজে আপলোড; ফোন না থাকলে listing_contacts-এ সারি বানানো হয় না | src/components/AddPartForm.tsx
+2026-11-29 | claude-chat | ফিল্টার বাটন search bar এর ভেতরে (হোম + search পেজ); 🔔 বড় করে বামে | src/components/MarketplaceTab.tsx, src/components/SearchPage.tsx
