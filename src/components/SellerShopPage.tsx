@@ -313,7 +313,7 @@ export function SellerShopPage({
               {onInitiateSellerChat && (
                 <button
                   onClick={() => onInitiateSellerChat(activeListings[0] || ({ id: "direct-" + sellerId, sellerId, sellerName, title: language === "bn" ? "সরাসরি চ্যাট" : "Direct chat", price: 0, image: "", images: [] } as any))}
-                  className="px-5 py-2.5 bg-slate-850 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm rounded-xl transition flex items-center gap-2 border border-slate-700 cursor-pointer"
+                  className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs sm:text-sm rounded-xl transition flex items-center gap-2 border border-slate-700 cursor-pointer"
                 >
                   <MessageSquare className="w-4 h-4 text-amber-500" />
                   <span>{language === "bn" ? "মেসেজ পাঠান" : "Chat with Seller"}</span>

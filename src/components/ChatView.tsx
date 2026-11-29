@@ -280,6 +280,29 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
     ...localBlockedUids
   ];
 
+  const [partnerPhotos, setPartnerPhotos] = useState<Record<string, string>>({});
+  const partnerIdOf = (t: ChatThread) => (t.buyerId === currentUser?.uid ? t.sellerId : t.buyerId);
+  const photoOf = (t: ChatThread) => partnerPhotos[partnerIdOf(t)] || "";
+  useEffect(() => {
+    const ids = Array.from(new Set(threads.map((t) => partnerIdOf(t)).filter((id) => isUuidLike(id) && !partnerPhotos[id])));
+    if (ids.length === 0) return;
+    let alive = true;
+    supabase
+      .from("public_profiles")
+      .select("uid, profile_picture")
+      .in("uid", ids)
+      .then(({ data }) => {
+        if (!alive || !data) return;
+        setPartnerPhotos((prev) => {
+          const n = { ...prev };
+          data.forEach((r: any) => { if (r.profile_picture) n[r.uid] = r.profile_picture; });
+          return n;
+        });
+      });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threads]);
+
   const visibleThreads = threads.filter((t) => {
     const partnerId = t.buyerId === currentUser?.uid ? t.sellerId : t.buyerId;
     return !blockedUids.includes(partnerId);
@@ -756,7 +779,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
                 >
                   {/* Item Image Mini */}
                   <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-800 border border-slate-700 relative">
-                    <ImageWithFallback src={thread.listingImage} alt={thread.listingTitle} className="w-full h-full object-cover" />
+                    <ImageWithFallback src={photoOf(thread) || thread.listingImage} alt={thread.listingTitle} className="w-full h-full object-cover" />
                     {thread.unreadCount?.[currentUser.uid] > 0 && (
                       <span className="absolute -top-1 -right-1 w-3 h-3 bg-rose-600 rounded-full border-2 border-slate-950"></span>
                     )}
@@ -802,7 +825,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
                 </button>
 
                 <div className="w-10 h-10 rounded-lg overflow-hidden bg-slate-800 shrink-0 border border-slate-700">
-                  <ImageWithFallback src={activeThread.listingImage} alt={activeThread.listingTitle} className="w-full h-full object-cover" />
+                  <ImageWithFallback src={photoOf(activeThread) || activeThread.listingImage} alt={activeThread.listingTitle} className="w-full h-full object-cover" />
                 </div>
 
                 <div className="min-w-0">

@@ -105,3 +105,4 @@
 2026-11-29 | claude-chat | পাবলিক গ্রুপ চ্যাট: Supabase group_messages (RLS: লগইন করা সবাই, ২ সেকেন্ড cooldown, সার্ভার-সেট নাম) + চ্যাট ট্যাবে গ্রুপ কার্ড | src/components/GroupChat.tsx, src/components/ChatView.tsx
 2026-11-29 | claude-chat | গ্রুপ চ্যাট: নিজের মেসেজ ডিলিট (Supabase delete policy), অন্যের নামে ট্যাপ করলে SellerShopPage খোলে (z-120 wrapper) | src/components/GroupChat.tsx, src/components/ChatView.tsx, src/App.tsx
 2026-11-29 | claude-chat | প্রোফাইল পেজ: ঠিকানা না থাকলে 'ঠিকানা দেওয়া নেই'; নম্বর ছাড়াই 'মেসেজ পাঠান' বাটন (লিস্টিং না থাকলে direct- চ্যাট, থ্রেড ডুপ্লিকেট ঠেকানো); কল বাটন শুধু নম্বর থাকলে | src/components/SellerShopPage.tsx, src/components/ChatView.tsx
+2026-11-29 | claude-chat | মেসেজ পাঠান বাটনের রঙ ঠিক (bg-slate-850 ভুল ক্লাস); চ্যাট হেডার ও লিস্টে ব্যক্তির আসল প্রোফাইল ছবি (public_profiles), না থাকলে পোস্টের ছবি | src/components/SellerShopPage.tsx, src/components/ChatView.tsx
