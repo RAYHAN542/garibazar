@@ -4,6 +4,7 @@ import { supabase } from "../supabase";
 import { SupportedLanguage, PartListing } from "../types";
 import { Send, User, MessageSquare, ArrowLeft, Loader2, HeartHandshake, ShieldCheck } from "lucide-react";
 import { ImageWithFallback } from "./ImageWithFallback";
+import GroupChat from "./GroupChat";
 
 // নাম ফাঁকা বা সাধারণ ফলব্যাক হলে "বেনামী" দেখাবে।
 const ANON_NAMES = ["", "user", "seller", "buyer", "anonymous seller", "বিক্রেতা", "ব্যবহারকারী", "বেনামী", "anonymous"];
@@ -94,6 +95,7 @@ function mapMessageRow(row: any): ChatMessage {
 export function ChatView({ currentUser, language, onLoginPrompt, initialListingToChat, onClearInitialListing }: ChatViewProps) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
+  const [groupOpen, setGroupOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [sendCooldownNotice, setSendCooldownNotice] = useState(false);
@@ -693,6 +695,8 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
       className="grid grid-cols-1 lg:grid-cols-12 grid-rows-[minmax(0,1fr)] bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden lg:h-[600px] shadow-2xl min-h-[380px] h-[70dvh]"
       style={mobileCardHeight !== null ? { height: mobileCardHeight } : undefined}
     >
+      {groupOpen && <GroupChat currentUser={currentUser} language={language} onBack={() => setGroupOpen(false)} />}
+
       
       {/* LEFT COLUMN: THREAD LIST (Hidden on mobile when conversation is active) */}
       <div className={`col-span-1 lg:col-span-4 border-r border-slate-800 flex flex-col h-full min-h-0 bg-slate-950/40 ${activeThread ? "hidden lg:flex" : "flex"}`}>
@@ -704,6 +708,20 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
           <span className="bg-slate-800 text-[10px] text-slate-400 font-bold px-2 py-0.5 rounded-full">
             {visibleThreads.length} {language === "bn" ? "টি বার্তা" : "active"}
           </span>
+        </div>
+
+        <div className="p-2 pb-0">
+          <button
+            type="button"
+            onClick={() => setGroupOpen(true)}
+            className="w-full p-3 rounded-xl cursor-pointer flex items-center gap-3 border bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/15 transition text-left"
+          >
+            <div className="w-11 h-11 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 text-xl">🌐</div>
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-slate-100 text-xs">{language === "bn" ? "গাড়ি বাজার গ্রুপ চ্যাট" : "Gari Bazar Group Chat"}</p>
+              <p className="text-[10px] text-slate-400 truncate">{language === "bn" ? "সবাই মিলে দাম ও সমস্যা নিয়ে কথা বলুন" : "Ask prices and problems, everyone can see"}</p>
+            </div>
+          </button>
         </div>
 
         {loadingThreads ? (

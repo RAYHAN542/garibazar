@@ -102,3 +102,4 @@
 2026-11-29 | claude-chat | নোটিফিকেশন মেসেজ স্পষ্ট করা: মডেল/ব্র্যান্ড/আজকের কার্ডে সংখ্যা সহ টাইটেল | src/components/NotificationsInbox.tsx
 2026-11-29 | claude-chat | পাসওয়ার্ড রিসেট (OTP ছাড়া, শুধু নম্বর + নতুন পাসওয়ার্ড; অ্যাডমিন অ্যাকাউন্ট ব্লক; IP রেট-লিমিট আগের মতো): api action reset + লগইন ফর্মে 'পাসওয়ার্ড ভুলে গেছেন?' | api/auth/phone.ts, src/components/AuthModal.tsx
 2026-11-29 | claude-chat | নোটিফিকেশন নরম পপআপ: ক্যান্সেল করলে পরের বার অ্যাপ খুললেই আবার (মোট ৫ বার, REASK_GAP_DAYS=[0,0,0,0]) | src/utils/devicePush.ts
+2026-11-29 | claude-chat | পাবলিক গ্রুপ চ্যাট: Supabase group_messages (RLS: লগইন করা সবাই, ২ সেকেন্ড cooldown, সার্ভার-সেট নাম) + চ্যাট ট্যাবে গ্রুপ কার্ড | src/components/GroupChat.tsx, src/components/ChatView.tsx
