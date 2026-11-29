@@ -198,6 +198,7 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
   const [dailySeries, setDailySeries] = useState<any[]>([]);
   const [analyticsPeriod, setAnalyticsPeriod] = useState<"today" | "yesterday" | "d7" | "d30" | "total">("today");
   const [chartMetric, setChartMetric] = useState<"visits" | "logins" | "appInstalls">("visits");
+  const [chartRange, setChartRange] = useState<"days" | "months">("days");
   // Per-period counts (today / yesterday / 7 days / 30 days / total) for the analytics table
   const [periodStats, setPeriodStats] = useState<Record<string, { today: number; yesterday: number; d7: number; d30: number; total: number }>>({});
   // Where Play Store app installs came from (website / facebook / organic ...)
@@ -1256,12 +1257,22 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
               { k: "appInstalls", l: bn ? "ইনস্টল" : "Installs" },
               { k: "logins", l: bn ? "লগইন" : "Logins" },
             ];
-            const chartDays = Array.from({ length: 14 }, (_, i) => {
-              const off = 13 - i;
-              const d = dayStr(off);
-              const row = dailySeries.find((r: any) => r.day === d);
-              return { d, off, v: row ? (row[keyMap[chartMetric]] || 0) : 0 };
-            });
+            const monthNames = bn ? ["জানু","ফেব্রু","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টে","অক্টো","নভে","ডিসে"] : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            const nowD = new Date();
+            const chartDays = chartRange === "months"
+              ? Array.from({ length: 6 }, (_, i) => {
+                  const off = 5 - i;
+                  const md = new Date(Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth() - off, 1));
+                  const m = md.toISOString().slice(0, 7);
+                  const v = dailySeries.reduce((t: number, r: any) => (String(r.day).slice(0, 7) === m ? t + (r[keyMap[chartMetric]] || 0) : t), 0);
+                  return { d: m, off, v, lbl: monthNames[md.getUTCMonth()] };
+                })
+              : Array.from({ length: 14 }, (_, i) => {
+                  const off = 13 - i;
+                  const d = dayStr(off);
+                  const row = dailySeries.find((r: any) => r.day === d);
+                  return { d, off, v: row ? (row[keyMap[chartMetric]] || 0) : 0, lbl: String(Number(d.slice(8, 10))) };
+                });
             const chartMax = Math.max(1, ...chartDays.map((x) => x.v));
             const srcMax = Math.max(1, ...installSources.map((x) => x.total));
             return (
@@ -1328,7 +1339,7 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
 
                 <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-black text-slate-700 dark:text-slate-200">{bn ? "গত ১৪ দিন" : "Last 14 days"}</p>
+                    <p className="text-xs font-black text-slate-700 dark:text-slate-200">{chartRange === "months" ? (bn ? "গত ৬ মাস" : "Last 6 months") : (bn ? "গত ১৪ দিন" : "Last 14 days")}</p>
                     <div className="flex gap-1">
                       {chartTabs.map((t) => (
                         <button
@@ -1341,10 +1352,15 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
                       ))}
                     </div>
                   </div>
+                  <div className="flex gap-1 mt-2">
+                    {([["days", bn ? "দিন" : "Days"], ["months", bn ? "মাস" : "Months"]] as const).map(([k, l]) => (
+                      <button key={k} onClick={() => setChartRange(k)} className={"px-3 py-1 rounded-full text-[10px] font-black cursor-pointer " + (chartRange === k ? "bg-amber-500 text-slate-950" : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300")}>{l}</button>
+                    ))}
+                  </div>
                   <div className="flex items-end gap-1 h-32 mt-3">
                     {chartDays.map((x) => (
                       <div key={x.d} className="flex-1 flex flex-col items-center justify-end h-full">
-                        <span className="text-[8px] font-bold text-slate-400 leading-none mb-0.5">{x.v}</span>
+                        <span className="text-[8px] font-bold text-slate-400 leading-none mb-0.5">{chartRange === "months" && x.v >= 1000 ? (x.v / 1000).toFixed(1) + "k" : x.v}</span>
                         <div
                           className={"w-full rounded-t " + (x.off === 0 ? "bg-amber-500" : "bg-blue-500/70")}
                           style={{ height: Math.max(2, Math.round((x.v / chartMax) * 80)) + "%" }}
@@ -1354,7 +1370,7 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
                   </div>
                   <div className="flex gap-1 mt-1">
                     {chartDays.map((x) => (
-                      <span key={x.d} className="flex-1 text-center text-[8px] text-slate-400">{Number(x.d.slice(8, 10))}</span>
+                      <span key={x.d} className="flex-1 text-center text-[8px] text-slate-400">{x.lbl}</span>
                     ))}
                   </div>
                 </div>
