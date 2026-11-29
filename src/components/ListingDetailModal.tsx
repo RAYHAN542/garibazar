@@ -1024,10 +1024,6 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
                   <button
                     type="button"
                     onClick={() => {
-                      if (!currentUser) {
-                        if (onLoginPrompt) onLoginPrompt();
-                        return;
-                      }
                       if (onInitiateSellerChat) {
                         onInitiateSellerChat(listing);
                       }

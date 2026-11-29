@@ -5,6 +5,8 @@ import { SupportedLanguage, PartListing } from "../types";
 import { Send, User, MessageSquare, ArrowLeft, Loader2, HeartHandshake, ShieldCheck } from "lucide-react";
 import { ImageWithFallback } from "./ImageWithFallback";
 import GroupChat from "./GroupChat";
+import { ensureGuestSession } from "../utils/guestSession";
+import { validateBanglaPhone } from "../utils/sanitizer";
 
 // নাম ফাঁকা বা সাধারণ ফলব্যাক হলে "বেনামী" দেখাবে।
 const ANON_NAMES = ["", "user", "seller", "buyer", "anonymous seller", "বিক্রেতা", "ব্যবহারকারী", "বেনামী", "anonymous"];
@@ -93,10 +95,36 @@ function mapMessageRow(row: any): ChatMessage {
   };
 }
 
+const toEnDigits = (str: string): string =>
+  str.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+
 export function ChatView({ currentUser, language, onLoginPrompt, initialListingToChat, onClearInitialListing, onOpenProfile }: ChatViewProps) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
+  const [guestPhone, setGuestPhone] = useState("");
+  const [guestBusy, setGuestBusy] = useState(false);
+  const [guestErr, setGuestErr] = useState<string | null>(null);
+  const handleGuestStart = async () => {
+    const digits = toEnDigits(guestPhone).replace(/\D/g, "");
+    if (!validateBanglaPhone(digits)) {
+      setGuestErr(language === "bn" ? "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন" : "Enter a valid 11-digit phone number");
+      return;
+    }
+    setGuestBusy(true);
+    setGuestErr(null);
+    try {
+      const ok = await ensureGuestSession(digits);
+      if (!ok) {
+        setGuestErr(language === "bn" ? "এই নম্বরে আগে থেকেই অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।" : "This number already has an account. Please log in.");
+        onLoginPrompt();
+      }
+    } catch (e: any) {
+      setGuestErr(e?.message || (language === "bn" ? "চ্যাট চালু করা যায়নি, আবার চেষ্টা করুন" : "Could not start chat, please try again"));
+    } finally {
+      setGuestBusy(false);
+    }
+  };
   useEffect(() => { if (initialListingToChat) setGroupOpen(false); }, [initialListingToChat]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState("");
@@ -697,19 +725,33 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
           <MessageSquare className="w-8 h-8" />
         </div>
         <h2 className="text-xl font-bold text-slate-100 mb-2">
-          {language === "bn" ? "চ্যাট করতে লগইন করুন" : "Login Required to Chat"}
+          {language === "bn" ? "মোবাইল নম্বর দিয়ে চ্যাট করুন" : "Login Required to Chat"}
         </h2>
         <p className="text-sm text-slate-400 max-w-sm mb-6">
           {language === "bn" 
-            ? "বায়ার এবং বিক্রেতাদের সাথে ইন-অ্যাপ চ্যাট এবং দরদাম করতে আপনার অ্যাকাউন্টে লগইন করুন।" 
+            ? "শুধু আপনার মোবাইল নম্বর দিন, লগইন লাগবে না। বিক্রেতার সাথে চ্যাট ও দরদাম করুন।" 
             : "Connect directly with buyers and sellers in real-time, negotiate prices, and organize inspections."}
         </p>
-        <button
-          onClick={onLoginPrompt}
-          className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-6 py-2.5 rounded-xl text-sm transition shadow-lg shadow-amber-500/10 cursor-pointer"
-        >
-          {language === "bn" ? "লগইন / সাইন আপ" : "Login / SignUp"}
-        </button>
+        <div className="w-full max-w-xs space-y-3">
+          <input
+            type="tel"
+            value={guestPhone}
+            onChange={(e) => setGuestPhone(toEnDigits(e.target.value))}
+            placeholder="01XXXXXXXXX"
+            className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 text-slate-100 text-sm rounded-xl px-4 py-2.5 outline-none text-center"
+          />
+          {guestErr && <p className="text-xs text-red-400">{guestErr}</p>}
+          <button
+            onClick={handleGuestStart}
+            disabled={guestBusy}
+            className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-6 py-2.5 rounded-xl text-sm transition shadow-lg shadow-amber-500/10 cursor-pointer disabled:opacity-60"
+          >
+            {guestBusy ? "..." : language === "bn" ? "চ্যাট শুরু করুন" : "Start Chat"}
+          </button>
+          <button onClick={onLoginPrompt} className="text-xs text-slate-400 underline cursor-pointer">
+            {language === "bn" ? "আগে থেকে অ্যাকাউন্ট আছে? লগইন করুন" : "Already have an account? Log in"}
+          </button>
+        </div>
       </div>
     );
   }
