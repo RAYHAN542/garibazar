@@ -46,3 +46,15 @@ if (typeof window !== "undefined" && isAvailable()) {
     }, DELAY_MS);
   }
 }
+
+// বাটন থেকে সরাসরি স্টার পপআপ। true = পপআপ সম্ভবত দেখানো হয়েছে, false = দেখানো হয়নি (Google কোটা/ইনস্টল সোর্স)
+export async function requestReviewNow(): Promise<boolean> {
+  if (!isAvailable()) return false;
+  const t0 = Date.now();
+  try {
+    await GariReview.request();
+  } catch (_) {
+    return false;
+  }
+  return Date.now() - t0 > 1500;
+}

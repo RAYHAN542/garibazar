@@ -72,6 +72,7 @@ import { checkIsProduction, isItemVehicle, matchesSubCategoryFilter } from "./ut
 import { trackAppInstall } from "./utils/trackAppInstall";
 import { searchListings } from "./utils/searchApi";
 import { isAndroidWeb, playStoreUrl } from "./utils/playStore";
+import { requestReviewNow } from "./utils/gariReview";
 
 const isNativeApp = (): boolean => {
   try {
@@ -2832,7 +2833,7 @@ export default function App() {
               <div className="transition duration-150">
                 <button
                   type="button"
-                  onClick={() => { try { window.open(playStoreUrl("rate_button"), "_system"); } catch (_) {} }}
+                  onClick={async () => { const shown = await requestReviewNow(); if (!shown) { try { window.open(playStoreUrl("rate_button"), "_system"); } catch (_) {} } }}
                   className="w-full flex items-center justify-between p-4.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer text-left transition select-none"
                 >
                   <div className="flex items-center gap-3.5">
