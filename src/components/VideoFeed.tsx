@@ -127,7 +127,6 @@ function VideoSlideImpl({ listing, index, rel, muted, adPlaying, language, onTog
   const handleChat = () => {
     if (!currentUser?.uid) { onLoginPrompt(); return; }
     trackInterest(listing, 3);
-    onClose();
     onStartChat(listing);
   };
 
@@ -403,6 +402,12 @@ export default function VideoFeed({ language, videos, currentUser, onLoginPrompt
       onCloseRef.current();
     }
   };
+  // চ্যাট খুললে ফিড বন্ধ হয়, কিন্তু history.back() যেন না চলে (নইলে চ্যাট ট্যাব সাথে সাথে বাতিল হয়)
+  const startChat = (l: PartListing) => {
+    feedPushedRef.current = false;
+    onCloseRef.current();
+    onStartChat(l);
+  };
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(false);
   const toggleMute = useCallback(() => setMuted((m) => !m), []);
@@ -627,7 +632,7 @@ export default function VideoFeed({ language, videos, currentUser, onLoginPrompt
               currentUser={currentUser}
               onLoginPrompt={onLoginPrompt}
               isAdmin={!!isAdmin}
-              onStartChat={onStartChat}
+              onStartChat={startChat}
               onClose={onClose}
               onNext={() => goNext(index)}
               onSelect={onSelect}

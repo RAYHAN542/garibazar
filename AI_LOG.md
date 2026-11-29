@@ -108,3 +108,4 @@
 2026-11-29 | claude-chat | মেসেজ পাঠান বাটনের রঙ ঠিক (bg-slate-850 ভুল ক্লাস); চ্যাট হেডার ও লিস্টে ব্যক্তির আসল প্রোফাইল ছবি (public_profiles), না থাকলে পোস্টের ছবি | src/components/SellerShopPage.tsx, src/components/ChatView.tsx
 2026-11-29 | claude-chat | প্রোফাইল মেনুতে 'অ্যাপ রেট করুন' সারি (Play Store পেজ খোলে, playStoreUrl('rate_button')) | src/App.tsx
 2026-11-29 | claude-chat | 'অ্যাপ রেট করুন' বাটন এখন সরাসরি Google In-App Review পপআপ খোলে (requestReviewNow); না এলে Play Store পেজ fallback | src/utils/gariReview.ts, src/App.tsx
+2026-11-30 | claude-chat | ভিডিও ফিডে চ্যাট বাটন: ফিড বন্ধের সময় history.back() বাদ, যাতে চ্যাট ট্যাব সাথে সাথে বাতিল না হয় | src/components/VideoFeed.tsx
