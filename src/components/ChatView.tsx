@@ -496,7 +496,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
 
     // See if thread already exists for this buying user & seller/listing combination
     const existing = currentThreads.find(
-      (t) => t.listingId === initialListingToChat.id && t.buyerId === currentUser.uid
+      (t) => (String(initialListingToChat.id).startsWith("direct-") ? (!t.listingId && t.sellerId === initialListingToChat.sellerId && t.listingTitle === (initialListingToChat.title || "Untitled Listing")) : t.listingId === initialListingToChat.id) && t.buyerId === currentUser.uid
     );
 
     if (existing) {

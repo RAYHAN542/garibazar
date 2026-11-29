@@ -267,6 +267,12 @@ export function SellerShopPage({
                     {sellerLocation}
                   </span>
                 )}
+              {!sellerLocation && sellerId !== "unregistered" && (
+                <span className="flex items-center gap-1 text-slate-400">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                  {language === "bn" ? "ঠিকানা দেওয়া নেই" : "No address provided"}
+                </span>
+              )}
                 </div>
               </div>
             </div>
@@ -293,18 +299,20 @@ export function SellerShopPage({
           </div>
 
           {/* Contact / Action Toolbar if it is another seller */}
-          {currentUser?.uid !== sellerId && sellerContact && (
+          {currentUser?.uid !== sellerId && sellerId !== "unregistered" && sellerId !== "demo-seller" && (
             <div className="flex flex-wrap gap-3 items-center justify-center sm:justify-start">
-              <a
+              {sellerContact && (
+<a
                 href={`tel:${sellerContact}`}
                 className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl transition flex items-center gap-2 cursor-pointer shadow-md shadow-amber-500/10"
               >
                 <Phone className="w-4 h-4" />
                 <span>{language === "bn" ? `কল করুন: ${sellerContact}` : `Call Seller: ${sellerContact}`}</span>
               </a>
-              {onInitiateSellerChat && activeListings.length > 0 && (
+)}
+              {onInitiateSellerChat && (
                 <button
-                  onClick={() => onInitiateSellerChat(activeListings[0])}
+                  onClick={() => onInitiateSellerChat(activeListings[0] || ({ id: "direct-" + sellerId, sellerId, sellerName, title: language === "bn" ? "সরাসরি চ্যাট" : "Direct chat", price: 0, image: "", images: [] } as any))}
                   className="px-5 py-2.5 bg-slate-850 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm rounded-xl transition flex items-center gap-2 border border-slate-700 cursor-pointer"
                 >
                   <MessageSquare className="w-4 h-4 text-amber-500" />
