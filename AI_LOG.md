@@ -101,3 +101,4 @@
 2026-11-29 | claude-chat | ফিল্টার বাটন search bar এর ভেতরে (হোম + search পেজ); 🔔 বড় করে বামে | src/components/MarketplaceTab.tsx, src/components/SearchPage.tsx
 2026-11-29 | claude-chat | নোটিফিকেশন মেসেজ স্পষ্ট করা: মডেল/ব্র্যান্ড/আজকের কার্ডে সংখ্যা সহ টাইটেল | src/components/NotificationsInbox.tsx
 2026-11-29 | claude-chat | পাসওয়ার্ড রিসেট (OTP ছাড়া, শুধু নম্বর + নতুন পাসওয়ার্ড; অ্যাডমিন অ্যাকাউন্ট ব্লক; IP রেট-লিমিট আগের মতো): api action reset + লগইন ফর্মে 'পাসওয়ার্ড ভুলে গেছেন?' | api/auth/phone.ts, src/components/AuthModal.tsx
+2026-11-29 | claude-chat | নোটিফিকেশন নরম পপআপ: ক্যান্সেল করলে পরের বার অ্যাপ খুললেই আবার (মোট ৫ বার, REASK_GAP_DAYS=[0,0,0,0]) | src/utils/devicePush.ts
