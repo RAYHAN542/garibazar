@@ -97,6 +97,7 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
   const [phoneAuthMode, setPhoneAuthMode] = useState<"login" | "signup">("login");
   const [phonePassword, setPhonePassword] = useState("");
   const [phonePasswordConfirm, setPhonePasswordConfirm] = useState("");
+  const [resetMode, setResetMode] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [city, setCity] = useState(CITIES[0]);
@@ -148,7 +149,7 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
 
   React.useEffect(() => {
     if (!isOpen) {
-      setStep("start");
+      setStep("start"); setResetMode(false);
       setError("");
       setPhoneAuthMode("login");
       setPhonePassword("");
@@ -243,6 +244,47 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
       return r.ok ? d : null;
     } catch (e) {
       return null;
+    }
+  };
+
+  const handlePhoneReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    const cleanPhone = otpPhone.replace(/\D/g, "");
+    if (!validateBanglaPhone(cleanPhone)) {
+      setError(language === "bn" ? "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন" : "Enter a valid 11-digit phone number");
+      return;
+    }
+    if (phonePassword.length < 8) {
+      setError(language === "bn" ? "পাসওয়ার্ড কমপক্ষে ৮ ক্যারেক্টার হতে হবে" : "Password must be at least 8 characters");
+      return;
+    }
+    setLoading(true);
+    try {
+      const resp = await nativeFetch(apiUrl("/api/auth/phone"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset", phone: cleanPhone, password: phonePassword }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setError(data.error || (language === "bn" ? "রিসেট ব্যর্থ হয়েছে।" : "Reset failed."));
+        return;
+      }
+      try {
+        const sv = JSON.parse(localStorage.getItem("gari_bazar_guest_cred") || "null");
+        if (sv && sv.phone === cleanPhone) {
+          sv.password = phonePassword;
+          localStorage.setItem("gari_bazar_guest_cred", JSON.stringify(sv));
+        }
+      } catch (e2) {}
+      await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+      await handlePostPhoneAuth(data.uid, data.phone);
+    } catch (err: any) {
+      console.error(err);
+      setError(language === "bn" ? "রিসেট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।" : "Reset failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -419,7 +461,7 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
             </div>
           </div>
         ) : step === "phone" ? (
-          <form onSubmit={phoneAuthMode === "login" ? handlePhoneLogin : handlePhoneSignup} className="space-y-4">
+          <form onSubmit={resetMode ? handlePhoneReset : phoneAuthMode === "login" ? handlePhoneLogin : handlePhoneSignup} className="space-y-4">
             <p className="text-xs text-slate-500 text-center">
               {phoneAuthMode === "login"
                 ? (language === "bn" ? "আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।" : "Sign in with your mobile number and password.")
@@ -471,29 +513,43 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
 
             {/* 4. Password */}
             <div>
-              <label className="text-[10px] font-bold block mb-1 text-slate-500">{language === "bn" ? "পাসওয়ার্ড *" : "Password *"}</label>
+              <label className="text-[10px] font-bold block mb-1 text-slate-500">{resetMode ? (language === "bn" ? "নতুন পাসওয়ার্ড *" : "New Password *") : language === "bn" ? "পাসওয়ার্ড *" : "Password *"}</label>
               <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={phonePassword} onChange={(e) => setPhonePassword(e.target.value)}
                 className="w-full px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white"
                 placeholder={language === "bn" ? "কমপক্ষে ৮ ক্যারেক্টার" : "At least 8 characters"} />
             </div>
 
 
-            <button type="submit" disabled={loading || uploadingPhoto}
+            {phoneAuthMode === "login" && !resetMode && (
+          <div className="text-right -mt-2">
+            <button type="button" onClick={() => { setError(""); setResetMode(true); }} className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+              {language === "bn" ? "পাসওয়ার্ড ভুলে গেছেন?" : "Forgot password?"}
+            </button>
+          </div>
+        )}
+        {resetMode && (
+          <p className="text-xs text-amber-600 dark:text-amber-400 text-center font-bold">
+            {language === "bn" ? "আপনার নম্বর ও নতুন পাসওয়ার্ড দিন" : "Enter your number and a new password"}
+          </p>
+        )}
+
+        <button type="submit" disabled={loading || uploadingPhoto}
               className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold rounded-lg text-sm flex items-center justify-center gap-2">
               {loading || uploadingPhoto ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
               {uploadingPhoto
                 ? (language === "bn" ? "ছবি আপলোড হচ্ছে..." : "Uploading photo...")
-                : phoneAuthMode === "login"
+                : resetMode ? (language === "bn" ? "পাসওয়ার্ড রিসেট করুন" : "Reset Password")
+              : phoneAuthMode === "login"
                   ? (language === "bn" ? "লগইন করুন" : "Sign In")
                   : (language === "bn" ? "অ্যাকাউন্ট তৈরি করুন" : "Create Account")}
             </button>
 
             <div className="flex items-center justify-between gap-2 text-xs pt-1">
-              <button type="button" onClick={() => { setError(""); setStep("start"); }} className="flex items-center gap-1 text-slate-500 hover:underline shrink-0">
+              <button type="button" onClick={() => { setError(""); setResetMode(false); setStep("start"); }} className="flex items-center gap-1 text-slate-500 hover:underline shrink-0">
                 <ArrowLeft className="w-3 h-3" /> {language === "bn" ? "পেছনে যান" : "Back"}
               </button>
               <button type="button"
-                onClick={() => { setError(""); setPhoneAuthMode(phoneAuthMode === "login" ? "signup" : "login"); }}
+                onClick={() => { setError(""); setResetMode(false); setPhoneAuthMode(phoneAuthMode === "login" ? "signup" : "login"); }}
                 className="text-emerald-600 dark:text-emerald-400 font-bold text-sm hover:underline text-right">
                 {phoneAuthMode === "login"
                   ? (language === "bn" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "Create new account")

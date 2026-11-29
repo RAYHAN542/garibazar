@@ -100,3 +100,4 @@
 2026-11-29 | claude-chat | ভিডিও-লিংক পোস্ট (YouTube/Facebook): শুধু লিংক বাধ্যতামূলক; বিবরণ ও ছবি ঐচ্ছিক, লগইন থাকলে ফোন নম্বরও ঐচ্ছিক (লগইন ছাড়া ফোন লাগে কারণ তা দিয়েই অ্যাকাউন্ট খোলে); বিবরণ না থাকলে শিরোনাম 'গাড়ির ভিডিও' ইত্যাদি ডিফল্ট; Facebook লিংকে ছবি না দিলে সাধারণ কভার (makePlaceholderPoster) নিজে আপলোড; ফোন না থাকলে listing_contacts-এ সারি বানানো হয় না | src/components/AddPartForm.tsx
 2026-11-29 | claude-chat | ফিল্টার বাটন search bar এর ভেতরে (হোম + search পেজ); 🔔 বড় করে বামে | src/components/MarketplaceTab.tsx, src/components/SearchPage.tsx
 2026-11-29 | claude-chat | নোটিফিকেশন মেসেজ স্পষ্ট করা: মডেল/ব্র্যান্ড/আজকের কার্ডে সংখ্যা সহ টাইটেল | src/components/NotificationsInbox.tsx
+2026-11-29 | claude-chat | পাসওয়ার্ড রিসেট (OTP ছাড়া, শুধু নম্বর + নতুন পাসওয়ার্ড; অ্যাডমিন অ্যাকাউন্ট ব্লক; IP রেট-লিমিট আগের মতো): api action reset + লগইন ফর্মে 'পাসওয়ার্ড ভুলে গেছেন?' | api/auth/phone.ts, src/components/AuthModal.tsx

@@ -170,6 +170,44 @@ async function handleLogin(req: any, res: any) {
   });
 }
 
+async function handleReset(req: any, res: any) {
+  const phone = normalizeBanglaPhone(req.body?.phone);
+  const password = String(req.body?.password || "");
+  if (!phone) {
+    return res.status(400).json({ error: "সঠিক মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)।" });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: "পাসওয়ার্ড কমপক্ষে ৮ ক্যারেক্টার হতে হবে।" });
+  }
+  const digits = phone.replace(/^\+/, "");
+  let found: any = null;
+  for (let page = 1; page <= 10 && !found; page++) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    const users = data?.users || [];
+    found = users.find((u: any) => String(u.phone || "").replace(/^\+/, "") === digits) || null;
+    if (users.length < 1000) break;
+  }
+  if (!found) {
+    return res.status(404).json({ error: "এই নম্বরে কোনো অ্যাকাউন্ট নেই।", code: "NOT_REGISTERED" });
+  }
+  const { data: adminRow } = await supabaseAdmin.from("admins").select("uid").eq("uid", found.id).maybeSingle();
+  if (adminRow) {
+    return res.status(403).json({ error: "এই অ্যাকাউন্টের পাসওয়ার্ড এখানে রিসেট করা যাবে না।" });
+  }
+  const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(found.id, { password, phone_confirm: true });
+  if (updErr) throw updErr;
+  await supabaseAdmin.from("login_lockouts").update({ failed_attempts: 0, lock_until: null }).eq("phone", phone);
+  const { data: sd, error: siErr } = await newSignInClient().auth.signInWithPassword({ phone, password });
+  if (siErr || !sd.session) throw siErr || new Error("no session after reset");
+  return res.status(200).json({
+    access_token: sd.session.access_token,
+    refresh_token: sd.session.refresh_token,
+    uid: sd.user.id,
+    phone,
+  });
+}
+
 export default async function handler(req: any, res: any) {
   if (applyCors(req, res)) return;
   if (req.method !== "POST") {
@@ -185,6 +223,7 @@ export default async function handler(req: any, res: any) {
     const action = req.body?.action;
     if (action === "signup") return await handleSignup(req, res);
     if (action === "login") return await handleLogin(req, res);
+    if (action === "reset") return await handleReset(req, res);
     return res.status(400).json({ error: "Invalid action." });
   } catch (err: any) {
     console.error("phone auth failed:", err);
