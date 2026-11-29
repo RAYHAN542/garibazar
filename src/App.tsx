@@ -24,7 +24,7 @@ import {
 import { shuffleArray, interleaveAds, MAX_SPOTLIGHT_ADS, MAX_INLINE_ADS, ADS_INTERLEAVE_GAP } from "./utils/adRotation.js";
 import { useAdPromotion } from "./hooks/useAdPromotion";
 import { usePushNotifications } from "./hooks/usePushNotifications";
-import { Car, Search, User, LogOut, Globe, Loader2, ShoppingBag, Phone, ChevronRight, ShieldCheck, Send, Check, Download, Smartphone, Bell } from "lucide-react";
+import { Car, Search, User, LogOut, Globe, Loader2, ShoppingBag, Phone, ChevronRight, ShieldCheck, Send, Check, Download, Smartphone, Bell, Star } from "lucide-react";
 
 import { PartListing, SupportedLanguage } from "./types";
 import { translations, CATEGORIES, SAMPLE_LISTINGS, AD_PACKAGES } from "./translations";
@@ -2828,7 +2828,30 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Row 6: Contact Support & Help Desk */}
+                  {/* Row 5.5: Rate the app on Play Store */}
+              <div className="transition duration-150">
+                <button
+                  type="button"
+                  onClick={() => { try { window.open(playStoreUrl("rate_button"), "_system"); } catch (_) {} }}
+                  className="w-full flex items-center justify-between p-4.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer text-left transition select-none"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-9 h-9 rounded-full bg-yellow-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Star className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">
+                        {language === "bn" ? "অ্যাপ রেট করুন ⭐" : "Rate the App ⭐"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 text-slate-400 dark:text-slate-500">
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
+                </button>
+              </div>
+
+              {/* Row 6: Contact Support & Help Desk */}
                   <div className="transition duration-150">
                     <button
                       type="button"
