@@ -2350,6 +2350,7 @@ export default function App() {
                     onLoginPrompt={() => setIsAuthOpen(true)}
                     initialListingToChat={initialListingToChat}
                     onClearInitialListing={() => setInitialListingToChat(null)}
+                onOpenProfile={(uid, name) => { setActiveSellerShopFallback({ name }); setActiveSellerShopId(uid); }}
                   />
                 </Suspense>
               </div>
@@ -3171,7 +3172,8 @@ export default function App() {
 
       {/* Seller Shop Page Modal Overlay */}
       {activeSellerShopId && (
-        <SellerShopPage
+        <div className="relative z-[120]">
+<SellerShopPage
           sellerId={activeSellerShopId}
           fallbackSellerName={activeSellerShopFallback?.name}
           fallbackSellerPhoto={activeSellerShopFallback?.photo}
@@ -3194,6 +3196,7 @@ export default function App() {
             setIsAuthOpen(true);
           }}
         />
+</div>
       )}
       </Suspense>
 

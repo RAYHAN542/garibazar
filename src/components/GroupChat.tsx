@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Send, Loader2 } from "lucide-react";
+import { ArrowLeft, Send, Loader2, Trash2 } from "lucide-react";
 import { supabase } from "../supabase";
 import type { SupportedLanguage } from "../types";
 
@@ -8,6 +8,7 @@ interface Props {
   currentUser: any;
   language: SupportedLanguage;
   onBack: () => void;
+  onOpenProfile?: (uid: string, name: string) => void;
 }
 
 interface Msg {
@@ -27,7 +28,7 @@ const mapRow = (r: any): Msg => ({
 });
 
 // 🌐 গাড়ি বাজার গ্রুপ চ্যাট: লগইন করা সবাই সবার মেসেজ দেখে (দাম/সমস্যা জানার জন্য)
-export default function GroupChat({ currentUser, language, onBack }: Props) {
+export default function GroupChat({ currentUser, language, onBack, onOpenProfile }: Props) {
   const bn = language === "bn";
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
@@ -125,6 +126,20 @@ export default function GroupChat({ currentUser, language, onBack }: Props) {
     }
   };
 
+  const remove = async (id: string) => {
+    if (!window.confirm(bn ? "মেসেজটি মুছে ফেলবেন?" : "Delete this message?")) return;
+    loadingOlder.current = true;
+    setMsgs((p) => p.filter((x) => x.id !== id));
+    try {
+      const { error: delErr } = await supabase.from("group_messages").delete().eq("id", id).eq("sender_id", currentUser?.uid);
+      if (delErr) throw delErr;
+    } catch (err) {
+      console.error("Group chat delete failed:", err);
+      setError(bn ? "মেসেজ মোছা যায়নি" : "Could not delete message");
+    }
+    if (fetchRef.current) await fetchRef.current();
+  };
+
   const fmt = (ms: number) => {
     try { return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (_) { return ""; }
   };
@@ -170,9 +185,18 @@ export default function GroupChat({ currentUser, language, onBack }: Props) {
             return (
               <div key={m.id} className={own ? "flex justify-end" : "flex justify-start"}>
                 <div className={"max-w-[80%] rounded-2xl p-3 text-xs flex flex-col " + (own ? "bg-amber-500 text-slate-950 rounded-tr-none font-medium" : "bg-slate-800 text-slate-100 rounded-tl-none border border-slate-700/60")}>
-                  {!own && <span className="text-[10px] font-black text-amber-400 mb-1 truncate">{m.name || (bn ? "ব্যবহারকারী" : "User")}</span>}
+                  {!own && (
+                    <button type="button" onClick={() => onOpenProfile && onOpenProfile(m.senderId, m.name)} className="text-[10px] font-black text-amber-400 mb-1 truncate text-left cursor-pointer underline-offset-2 hover:underline">{m.name || (bn ? "ব্যবহারকারী" : "User")}</button>
+                  )}
                   <span className="whitespace-pre-wrap break-words">{m.text}</span>
-                  <span className={"text-[8.5px] mt-1 self-end font-mono leading-none " + (own ? "text-slate-950/60" : "text-slate-500")}>{fmt(m.at)}</span>
+                  <div className="flex items-center justify-end gap-2 mt-1">
+                    {own && (
+                      <button type="button" onClick={() => remove(m.id)} className="text-slate-950/60 hover:text-red-700 cursor-pointer" aria-label="Delete">
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                    <span className={"text-[8.5px] font-mono leading-none " + (own ? "text-slate-950/60" : "text-slate-500")}>{fmt(m.at)}</span>
+                  </div>
                 </div>
               </div>
             );

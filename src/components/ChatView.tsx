@@ -21,6 +21,7 @@ interface ChatViewProps {
   onLoginPrompt: () => void;
   initialListingToChat?: PartListing | null;
   onClearInitialListing?: () => void;
+  onOpenProfile?: (uid: string, name: string) => void;
 }
 
 interface ChatThread {
@@ -92,10 +93,11 @@ function mapMessageRow(row: any): ChatMessage {
   };
 }
 
-export function ChatView({ currentUser, language, onLoginPrompt, initialListingToChat, onClearInitialListing }: ChatViewProps) {
+export function ChatView({ currentUser, language, onLoginPrompt, initialListingToChat, onClearInitialListing, onOpenProfile }: ChatViewProps) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
+  useEffect(() => { if (initialListingToChat) setGroupOpen(false); }, [initialListingToChat]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [sendCooldownNotice, setSendCooldownNotice] = useState(false);
@@ -695,7 +697,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
       className="grid grid-cols-1 lg:grid-cols-12 grid-rows-[minmax(0,1fr)] bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden lg:h-[600px] shadow-2xl min-h-[380px] h-[70dvh]"
       style={mobileCardHeight !== null ? { height: mobileCardHeight } : undefined}
     >
-      {groupOpen && <GroupChat currentUser={currentUser} language={language} onBack={() => setGroupOpen(false)} />}
+      {groupOpen && <GroupChat currentUser={currentUser} language={language} onBack={() => setGroupOpen(false)} onOpenProfile={onOpenProfile} />}
 
       
       {/* LEFT COLUMN: THREAD LIST (Hidden on mobile when conversation is active) */}
