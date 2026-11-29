@@ -33,6 +33,7 @@ interface Card {
   items: PartListing[];
 }
 
+const bnNum = (n: number, bn: boolean): string => bn ? String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]) : String(n);
 const norm = (v: unknown): string => (v == null ? "" : String(v)).trim().toLowerCase();
 const cap = (s: string): string => s.replace(/\b\w/g, (c) => c.toUpperCase());
 const pic = (l: PartListing): string => l.image || (l.images && l.images[0]) || "";
@@ -135,8 +136,8 @@ export default function NotificationsInbox({ language, listings, notifOff, onEna
         out.push({
           id: "m-" + m,
           kind: "list",
-          title: bn ? `আপনি কি ${cap(m)} খুঁজছেন?` : `Still looking for ${cap(m)}?`,
-          sub: bn ? "আপনার খোঁজার মতো নতুন গাড়ি এসেছে!" : "Your search has new matches!",
+          title: bn ? `${cap(m)}: ${bnNum(items.length, bn)}টা নতুন মিলেছে` : `${cap(m)}: ${items.length} new match${items.length > 1 ? "es" : ""}`,
+          sub: bn ? "আপনার খোঁজা গাড়ির মতো পোস্ট, দাম দেখুন" : "Similar to what you searched, tap to see prices",
           date: fmtDate(items[0]),
           items,
         });
@@ -150,8 +151,8 @@ export default function NotificationsInbox({ language, listings, notifOff, onEna
         out.push({
           id: "b-" + b,
           kind: "list",
-          title: bn ? `${cap(b)}-এর সেরা অফার 😍` : `Best ${cap(b)} offers for you 😍`,
-          sub: bn ? "আপনার পছন্দের ব্র্যান্ডের নতুন পোস্ট" : "New posts from a brand you like",
+          title: bn ? `${cap(b)}-র ${bnNum(items.length, bn)}টা নতুন পোস্ট` : `${items.length} new ${cap(b)} post${items.length > 1 ? "s" : ""}`,
+          sub: bn ? "আপনার পছন্দের ব্র্যান্ড, ট্যাপ করে দেখুন" : "A brand you like, tap to see",
           date: fmtDate(items[0]),
           items,
         });
@@ -169,8 +170,8 @@ export default function NotificationsInbox({ language, listings, notifOff, onEna
         out.push({
           id: "fresh",
           kind: "list",
-          title: bn ? "মিস করবেন না!" : "Don't miss these",
-          sub: bn ? `আজ ${pool.length}টি নতুন ${what}` : `${pool.length} new ${what} today`,
+          title: bn ? `আজ ${bnNum(pool.length, bn)}টা নতুন ${what}` : `${pool.length} new ${what} today`,
+          sub: bn ? "ট্যাপ করে সব দেখুন" : "Tap to see all",
           date: fmtDate(pool[0]),
           items: pool.slice(0, 50),
         });
