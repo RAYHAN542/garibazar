@@ -9,6 +9,7 @@ interface Props {
   language: SupportedLanguage;
   onBack: () => void;
   onOpenProfile?: (uid: string, name: string) => void;
+  onLoginPrompt?: () => void;
 }
 
 interface Msg {
@@ -28,7 +29,7 @@ const mapRow = (r: any): Msg => ({
 });
 
 // 🌐 গাড়ি বাজার গ্রুপ চ্যাট: লগইন করা সবাই সবার মেসেজ দেখে (দাম/সমস্যা জানার জন্য)
-export default function GroupChat({ currentUser, language, onBack, onOpenProfile }: Props) {
+export default function GroupChat({ currentUser, language, onBack, onOpenProfile, onLoginPrompt }: Props) {
   const bn = language === "bn";
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
@@ -212,7 +213,8 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
       )}
 
       <div className="p-3 border-t border-slate-800 bg-slate-900 shrink-0" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-        <form onSubmit={send} className="flex items-center gap-2">
+        {currentUser?.uid ? (
+          <form onSubmit={send} className="flex items-center gap-2">
           <input
             type="text"
             value={text}
@@ -229,6 +231,15 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
             <Send className="w-4 h-4" />
           </button>
         </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => { onBack(); if (onLoginPrompt) onLoginPrompt(); }}
+            className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm cursor-pointer"
+          >
+            {bn ? "মেসেজ লিখতে লগইন / সাইন আপ করুন" : "Log in / Sign up to write a message"}
+          </button>
+        )}
       </div>
     </div>,
     document.body

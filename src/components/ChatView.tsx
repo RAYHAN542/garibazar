@@ -732,6 +732,18 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
             ? "শুধু আপনার মোবাইল নম্বর দিন, লগইন লাগবে না। বিক্রেতার সাথে চ্যাট ও দরদাম করুন।" 
             : "Connect directly with buyers and sellers in real-time, negotiate prices, and organize inspections."}
         </p>
+        {groupOpen && <GroupChat currentUser={currentUser} language={language} onBack={() => setGroupOpen(false)} onOpenProfile={onOpenProfile} onLoginPrompt={onLoginPrompt} />}
+        <button
+          type="button"
+          onClick={() => setGroupOpen(true)}
+          className="w-full max-w-xs mb-5 p-3 rounded-xl cursor-pointer flex items-center gap-3 border bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/15 transition text-left"
+        >
+          <div className="w-11 h-11 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 text-xl">🌐</div>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-slate-700 text-xs">{language === "bn" ? "গাড়ি বাজার গ্রুপ চ্যাট" : "Gari Bazar Group Chat"}</p>
+            <p className="text-[10px] text-slate-500 truncate">{language === "bn" ? "সবার দাম ও সমস্যার আলোচনা দেখুন" : "See what everyone is asking"}</p>
+          </div>
+        </button>
         <div className="w-full max-w-xs space-y-3">
           <input
             type="tel"
@@ -762,7 +774,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
       className="grid grid-cols-1 lg:grid-cols-12 grid-rows-[minmax(0,1fr)] bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden lg:h-[600px] shadow-2xl min-h-[380px] h-[70dvh]"
       style={mobileCardHeight !== null ? { height: mobileCardHeight } : undefined}
     >
-      {groupOpen && <GroupChat currentUser={currentUser} language={language} onBack={() => setGroupOpen(false)} onOpenProfile={onOpenProfile} />}
+      {groupOpen && <GroupChat currentUser={currentUser} language={language} onBack={() => setGroupOpen(false)} onOpenProfile={onOpenProfile} onLoginPrompt={onLoginPrompt} />}
 
       
       {/* LEFT COLUMN: THREAD LIST (Hidden on mobile when conversation is active) */}
