@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Send, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, Send, Loader2, Trash2, Image as ImageIcon } from "lucide-react";
+import { uploadToCloudinary, getOptimizedImageUrl } from "../utils/cloudinary";
 import { supabase } from "../supabase";
 import type { SupportedLanguage } from "../types";
 
@@ -18,13 +19,15 @@ interface Msg {
   name: string;
   text: string;
   at: number;
+  image?: string;
 }
 
 const mapRow = (r: any): Msg => ({
   id: r.id,
   senderId: r.sender_id,
   name: r.sender_name || "",
-  text: r.text,
+  text: r.text || "",
+  image: r.image_url || undefined,
   at: r.created_at ? new Date(r.created_at).getTime() : Date.now(),
 });
 
@@ -38,6 +41,15 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
   const [notice, setNotice] = useState(false);
   const [limit, setLimit] = useState(50);
   const [more, setMore] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    let alive = true;
+    if (!currentUser?.uid) { setIsAdmin(false); return; }
+    supabase.rpc("is_admin").then(({ data }: any) => { if (alive) setIsAdmin(data === true); }, () => {});
+    return () => { alive = false; };
+  }, [currentUser?.uid]);
   const boxRef = useRef<HTMLDivElement>(null);
   const sendLock = useRef(false);
   const loadingOlder = useRef(false);
@@ -127,12 +139,38 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
     }
   };
 
+  const sendImage = async (file?: File) => {
+    if (!file || !currentUser?.uid || uploading) return;
+    if (!file.type.startsWith("image/")) return;
+    setUploading(true);
+    setError("");
+    try {
+      const url = await uploadToCloudinary(file);
+      const { error: insErr } = await supabase.from("group_messages").insert({ sender_id: currentUser.uid, text: text.trim(), image_url: url });
+      if (insErr) throw insErr;
+      setText("");
+      if (fetchRef.current) await fetchRef.current();
+    } catch (err: any) {
+      console.error("Group chat image failed:", err);
+      if (err?.code === "P0001" || /cooldown/i.test(err?.message || "")) {
+        setNotice(true);
+        setTimeout(() => setNotice(false), 2500);
+      } else {
+        setError(bn ? "ছবি পাঠানো যায়নি, আবার চেষ্টা করুন" : "Could not send the photo, try again");
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const remove = async (id: string) => {
     if (!window.confirm(bn ? "মেসেজটি মুছে ফেলবেন?" : "Delete this message?")) return;
     loadingOlder.current = true;
     setMsgs((p) => p.filter((x) => x.id !== id));
     try {
-      const { error: delErr } = await supabase.from("group_messages").delete().eq("id", id).eq("sender_id", currentUser?.uid);
+      let delQ = supabase.from("group_messages").delete().eq("id", id);
+      if (!isAdmin) delQ = delQ.eq("sender_id", currentUser?.uid);
+      const { error: delErr } = await delQ;
       if (delErr) throw delErr;
     } catch (err) {
       console.error("Group chat delete failed:", err);
@@ -187,11 +225,14 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
               <div key={m.id} className={own ? "flex justify-end" : "flex justify-start"}>
                 <div className={"max-w-[80%] rounded-2xl p-3 text-xs flex flex-col " + (own ? "bg-amber-500 text-slate-950 rounded-tr-none font-medium" : "bg-slate-800 text-slate-100 rounded-tl-none border border-slate-700/60")}>
                   {!own && (
-                    <button type="button" onClick={() => onOpenProfile && onOpenProfile(m.senderId, m.name)} className="text-[10px] font-black text-amber-400 mb-1 truncate text-left cursor-pointer underline-offset-2 hover:underline">{m.name || (bn ? "ব্যবহারকারী" : "User")}</button>
+                    <button type="button" onClick={() => m.name !== "App Admin" && onOpenProfile && onOpenProfile(m.senderId, m.name)} className="text-[10px] font-black text-amber-400 mb-1 truncate text-left cursor-pointer underline-offset-2 hover:underline">{m.name || (bn ? "ব্যবহারকারী" : "User")}</button>
                   )}
-                  <span className="whitespace-pre-wrap break-words">{m.text}</span>
+                  {m.image && (
+                <img src={getOptimizedImageUrl(m.image, 600)} alt="" loading="lazy" referrerPolicy="no-referrer" className="rounded-xl w-full max-h-72 object-cover mb-1" />
+              )}
+              {m.text && <span className="whitespace-pre-wrap break-words">{m.text}</span>}
                   <div className="flex items-center justify-end gap-2 mt-1">
-                    {own && (
+                    {(own || isAdmin) && (
                       <button type="button" onClick={() => remove(m.id)} className="text-slate-950/60 hover:text-red-700 cursor-pointer" aria-label="Delete">
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -215,6 +256,10 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
       <div className="p-3 border-t border-slate-800 bg-slate-900 shrink-0" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
         {currentUser?.uid ? (
           <form onSubmit={send} className="flex items-center gap-2">
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; sendImage(f); }} />
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Photo" className="p-2.5 rounded-xl shrink-0 flex items-center justify-center cursor-pointer bg-slate-800 text-slate-300 hover:text-amber-500 disabled:opacity-50">
+          {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+        </button>
           <input
             type="text"
             value={text}
