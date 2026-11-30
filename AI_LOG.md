@@ -115,3 +115,4 @@
 2026-12-01 | claude-chat | অ্যাডমিন প্যানেল থেকে 'মক লিস্টিং যোগ করুন' বাটন ও handleSeedMockListings মুছে ফেলা হয়েছে | src/components/AdminPanel.tsx
 2026-12-01 | claude-chat | গ্রুপ চ্যাটে ছবি পাঠানো (group_messages.image_url), অ্যাডমিনের নাম 'App Admin' (DB trigger), অ্যাডমিন যেকোনো মেসেজ ডিলিট করতে পারে (DB policy + UI) | src/components/GroupChat.tsx
 2026-12-01 | claude-chat | অটো স্টার ও ট্রাস্ট: Supabase seller_trust(p_seller) ফাংশন (পোস্ট, ভিউ, কল ক্লিক, চ্যাট থেকে পয়েন্ট, ১-৬ স্টার), ৩+ স্টারে Verified, ৬ স্টারে Trusted Verified, হার্ডকোড ব্যাজ সরানো | src/components/SellerShopPage.tsx
+2026-12-01 | claude | অস্থায়ী patch script দুটো মোছা | delete-post-btn.cjs, guest-recover.cjs
