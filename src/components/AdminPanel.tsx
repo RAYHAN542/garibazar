@@ -218,51 +218,6 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
   const [deleteLoadingId, setDeleteLoadingId] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
 
-  // 🔧 (2026-09-26) Migrated to insert into Supabase's listings table
-  // (same shape AddPartForm.tsx writes), matching where the marketplace
-  // actually reads listings from now.
-  const handleSeedMockListings = async () => {
-    const confirmSeed = window.confirm(
-      language === "bn"
-        ? "আপনি কি নিশ্চিতভাবে ডাটাবেসে মক ডেটা যোগ করতে চান?"
-        : "Are you sure you want to seed the database with sample mock listings?"
-    );
-    if (!confirmSeed) return;
-
-    setSeeding(true);
-    setActionSuccessMsg("");
-    try {
-      const { SAMPLE_LISTINGS } = await import("../translations");
-      const rows = SAMPLE_LISTINGS.map((item: any) => ({
-        title: item.title,
-        model: item.model,
-        category: item.category,
-        sub_category: item.subCategory || "general",
-        brand: item.brand || "",
-        price: Number(item.price) || 0,
-        description: item.description || "",
-        location: item.location || "Bangladesh",
-        images: item.images || (item.image ? [item.image] : []),
-        seller_id: item.sellerId || "demo-seller",
-        seller_name: item.sellerName || "Demo Seller",
-        type: item.category === "vehicles" ? "vehicle" : "part",
-      }));
-      const { error } = await supabase.from("listings").insert(rows);
-      if (error) throw error;
-
-      setActionSuccessMsg(
-        language === "bn"
-          ? "সফলভাবে ডাটাবেসে মক লিস্টিং যোগ করা হয়েছে! মার্কেটপ্লেস রিফ্রেশ করুন।"
-          : "Successfully seeded mock listings in the database! Please refresh the marketplace."
-      );
-      window.dispatchEvent(new CustomEvent("gari_bazar_refreshed_data"));
-    } catch (err: any) {
-      console.error("Seeding error:", err);
-      setActionSuccessMsg(`Failed to seed: ${err.message}`);
-    } finally {
-      setSeeding(false);
-    }
-  };
 
 
   // 🔧 (2026-09-25) refill_requests আগে Firestore-এ ছিল, কিন্তু payment flow
@@ -870,26 +825,6 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
                     ? `অভিযোগ প্রাপ্ত বিজ্ঞাপন (${adminListings.filter(i => (i.reportCount || 0) > 0).length})` 
                     : `Reported Only (${adminListings.filter(i => (i.reportCount || 0) > 0).length})`}
                 </span>
-              </button>
-
-              {/* Seed Database Action Button */}
-              <button
-                type="button"
-                disabled={seeding}
-                onClick={handleSeedMockListings}
-                className="px-3 py-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer"
-              >
-                {seeding ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>{language === "bn" ? "যোগ হচ্ছে..." : "Seeding..."}</span>
-                  </>
-                ) : (
-                  <>
-                    <Coins className="w-3.5 h-3.5" />
-                    <span>{language === "bn" ? "মক লিস্টিং যোগ করুন" : "Seed Mock Listings"}</span>
-                  </>
-                )}
               </button>
 
               {/* Search Input Filter */}

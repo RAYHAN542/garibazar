@@ -112,3 +112,4 @@
 2026-11-30 | claude-chat | লোডিং স্প্ল্যাশে সাদা লোগো (ওয়েব + অ্যাপের ভেতরের স্প্ল্যাশ); অ্যাপের নেটিভ স্প্ল্যাশ এখনো আগের গাঢ় নীল | index.html, public/logo-white.jpg, public/logo-splash.jpg
 2026-11-30 | claude-chat | অ্যাডমিন অ্যানালিটিক্স চার্টে দিন/মাস টগল (গত ৬ মাস, analytics_daily থেকে মাস ধরে যোগফল) | src/components/AdminPanel.tsx
 2026-12-01 | claude-chat | অ্যাডমিন লিস্টিং কন্ট্রোল প্যানেলে পোস্ট ট্যাপ করলে পোস্ট খোলে (gari_admin_open_listing ইভেন্ট) | src/components/AdminPanel.tsx, src/App.tsx
+2026-12-01 | claude-chat | অ্যাডমিন প্যানেল থেকে 'মক লিস্টিং যোগ করুন' বাটন ও handleSeedMockListings মুছে ফেলা হয়েছে | src/components/AdminPanel.tsx
