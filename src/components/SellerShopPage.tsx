@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { PartListing, SupportedLanguage } from "../types";
-import { X, MapPin, Phone, MessageSquare, ShoppingBag, Search, Sparkles, Loader2 } from "lucide-react";
+import { X, MapPin, Phone, MessageSquare, ShoppingBag, Search, Sparkles, Loader2, Star } from "lucide-react";
 import { supabase } from "../supabase";
 import { fetchMyListings } from "../utils/listingsApi";
 import { ListingCard } from "./ListingCard";
@@ -41,6 +41,17 @@ export function SellerShopPage({
 
   // Search inside shop
   const [searchQuery, setSearchQuery] = useState("");
+  const [trust, setTrust] = useState<{ points: number; stars: number; verified: boolean } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setTrust(null);
+    if (!sellerId || sellerId === "unregistered" || sellerId === "demo-seller") return;
+    supabase.rpc("seller_trust", { p_seller: sellerId }).then(({ data }: any) => {
+      const r = Array.isArray(data) ? data[0] : data;
+      if (alive && r) setTrust({ points: r.points || 0, stars: r.stars || 0, verified: !!r.verified });
+    }, () => {});
+    return () => { alive = false; };
+  }, [sellerId]);
 
   // Fetch Seller Profile from Supabase's public_profiles view
   useEffect(() => {
@@ -253,13 +264,21 @@ export function SellerShopPage({
               <div className="space-y-1">
                 <h4 className="text-xl font-black text-slate-850 dark:text-white tracking-tight flex items-center gap-2 justify-center sm:justify-start">
                   {sellerName}
-                  {sellerId !== "unregistered" && (
-                    <span className="text-[9px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-0.5">
-                      <Sparkles className="w-2.5 h-2.5" />
-                      {language === "bn" ? "ভেরিফাইড" : "Verified"}
-                    </span>
-                  )}
-                </h4>
+                  {trust && trust.verified && (
+              <span className="text-xs font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0">
+                <Sparkles className="w-3.5 h-3.5" />
+                {trust.stars >= 6 ? (language === "bn" ? "ট্রাস্টেড ভেরিফাইড" : "Trusted Verified") : (language === "bn" ? "ভেরিফাইড" : "Verified")}
+              </span>
+            )}
+          </h4>
+          {trust && (
+            <div className="flex items-center gap-1 justify-center sm:justify-start" title={String(trust.points) + " points"}>
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <Star key={i} className={"w-5 h-5 " + (i <= trust.stars ? "text-amber-400 fill-amber-400" : "text-slate-400/40")} />
+              ))}
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">{trust.points} {language === "bn" ? "পয়েন্ট" : "pts"}</span>
+            </div>
+          )}
                 <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-center sm:justify-start gap-3">
                   {sellerLocation && (
                   <span className="flex items-center gap-1">

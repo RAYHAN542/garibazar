@@ -113,4 +113,5 @@
 2026-11-30 | claude-chat | অ্যাডমিন অ্যানালিটিক্স চার্টে দিন/মাস টগল (গত ৬ মাস, analytics_daily থেকে মাস ধরে যোগফল) | src/components/AdminPanel.tsx
 2026-12-01 | claude-chat | অ্যাডমিন লিস্টিং কন্ট্রোল প্যানেলে পোস্ট ট্যাপ করলে পোস্ট খোলে (gari_admin_open_listing ইভেন্ট) | src/components/AdminPanel.tsx, src/App.tsx
 2026-12-01 | claude-chat | অ্যাডমিন প্যানেল থেকে 'মক লিস্টিং যোগ করুন' বাটন ও handleSeedMockListings মুছে ফেলা হয়েছে | src/components/AdminPanel.tsx
-\n2026-12-01 | claude-chat | গ্রুপ চ্যাটে ছবি পাঠানো (group_messages.image_url), অ্যাডমিনের নাম 'App Admin' (DB trigger), অ্যাডমিন যেকোনো মেসেজ ডিলিট করতে পারে (DB policy + UI) | src/components/GroupChat.tsx\n
+2026-12-01 | claude-chat | গ্রুপ চ্যাটে ছবি পাঠানো (group_messages.image_url), অ্যাডমিনের নাম 'App Admin' (DB trigger), অ্যাডমিন যেকোনো মেসেজ ডিলিট করতে পারে (DB policy + UI) | src/components/GroupChat.tsx
+2026-12-01 | claude-chat | অটো স্টার ও ট্রাস্ট: Supabase seller_trust(p_seller) ফাংশন (পোস্ট, ভিউ, কল ক্লিক, চ্যাট থেকে পয়েন্ট, ১-৬ স্টার), ৩+ স্টারে Verified, ৬ স্টারে Trusted Verified, হার্ডকোড ব্যাজ সরানো | src/components/SellerShopPage.tsx
