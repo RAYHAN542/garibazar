@@ -964,7 +964,7 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
                     </div>
 
                     {/* Listing Image Header + Overview */}
-                    <div className="p-4 space-y-3">
+                    <div className="p-4 space-y-3 cursor-pointer" onClick={() => window.dispatchEvent(new CustomEvent("gari_admin_open_listing", { detail: item }))}>
                       <div className="flex gap-3">
                         <img
                           src={

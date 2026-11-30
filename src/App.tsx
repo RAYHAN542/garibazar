@@ -477,6 +477,12 @@ export default function App() {
     return () => window.removeEventListener("gari_push_target", onTarget);
   }, []);
 
+  useEffect(() => {
+    const onAdminOpen = (ev: any) => { if (ev?.detail) setSelectedListing(ev.detail); };
+    window.addEventListener("gari_admin_open_listing", onAdminOpen);
+    return () => window.removeEventListener("gari_admin_open_listing", onAdminOpen);
+  }, []);
+
   const [hasOpenedSharedListing, setHasOpenedSharedListing] = useState(false);
   useEffect(() => {
     if (hasOpenedSharedListing) return;
