@@ -120,3 +120,4 @@
 2026-12-01 | claude-chat | পোস্ট ডিটেইলে কমেন্ট (Supabase listing_comments টেবিল: লগইন ছাড়া শুধু পড়া, ফোন নম্বর/লিংক ব্লক, রেট লিমিট, মালিক/অ্যাডমিন ডিলিট) | src/components/ListingComments.tsx, src/components/ListingDetailModal.tsx
 2026-12-01 | claude-chat | কমেন্টে রিপ্লাই (listing_comments.parent_id), প্লেসহোল্ডার থেকে 'ফোন নম্বর' লেখা সরানো | src/components/ListingComments.tsx
 2026-12-01 | claude-chat | কমেন্ট/রিপ্লাইয়ে নোটিফিকেশন: DB ট্রিগার notify_listing_comment + api internalCommentPush (ট্যাপে পোস্ট খোলে); রাত ১২-৮টা শুধু ইনবক্স | api/send-push.ts
+2026-12-01 | claude-chat | নোটিফিকেশন ইনবক্সে কমেন্ট/রিপ্লাই কার্ড (user_notifications kind=comment, DB ট্রিগারে kind বসে), ট্যাপে পোস্ট খুলে কমেন্টে স্ক্রল | src/components/NotificationsInbox.tsx, src/App.tsx, src/components/ListingComments.tsx

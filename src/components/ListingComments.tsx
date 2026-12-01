@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, Loader2, Trash2 } from "lucide-react";
 import { supabase } from "../supabase";
 import type { SupportedLanguage } from "../types";
@@ -29,6 +29,7 @@ const ago = (iso: string, bn: boolean) => {
 export default function ListingComments({ listingId, sellerId, currentUser, isAdmin, language, onLoginPrompt }: Props) {
   const bn = language === "bn";
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId || "");
+  const rootRef = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [replies, setReplies] = useState<Record<string, Row[]>>({});
   const [loading, setLoading] = useState(true);
@@ -70,6 +71,13 @@ export default function ListingComments({ listingId, sellerId, currentUser, isAd
   };
 
   useEffect(() => { if (!isUuid) return; setLoading(true); load(); }, [listingId, limit]);
+
+  useEffect(() => {
+    if (!isUuid || !(window as any).__gbScrollComments) return;
+    (window as any).__gbScrollComments = false;
+    const t = setTimeout(() => { rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 700);
+    return () => clearTimeout(t);
+  }, [listingId]);
 
   const post = async (body: string, parentId: string | null) => {
     if (!currentUser?.uid) { if (onLoginPrompt) onLoginPrompt(); return false; }
@@ -144,7 +152,7 @@ export default function ListingComments({ listingId, sellerId, currentUser, isAd
   );
 
   return (
-    <div className="space-y-3">
+    <div ref={rootRef} className="space-y-3">
       <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
         <MessageCircle className="w-4 h-4 text-amber-500" />
         {bn ? "কমেন্ট" : "Comments"}{total > 0 ? " (" + total + (more ? "+" : "") + ")" : ""}

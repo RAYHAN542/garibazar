@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { supabase } from "../supabase";
 import { ArrowLeft, Bell, Plus } from "lucide-react";
 import { PartListing, SupportedLanguage } from "../types";
 import { loadInterest } from "../utils/feedRanker";
@@ -24,7 +25,7 @@ interface Props {
 
 interface Card {
   id: string;
-  kind: "list" | "sell" | "push";
+  kind: "list" | "sell" | "push" | "comment";
   chatId?: string;
   listingId?: string;
   title: string;
@@ -33,6 +34,7 @@ interface Card {
   items: PartListing[];
 }
 
+const isCommentTitle = (t: string): boolean => t.startsWith("আপনার পোস্টে নতুন কমেন্ট") || t.startsWith("আপনার কমেন্টে উত্তর");
 const bnNum = (n: number, bn: boolean): string => bn ? String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]) : String(n);
 const norm = (v: unknown): string => (v == null ? "" : String(v)).trim().toLowerCase();
 const cap = (s: string): string => s.replace(/\b\w/g, (c) => c.toUpperCase());
@@ -75,6 +77,30 @@ export default function NotificationsInbox({ language, listings, notifOff, onEna
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  const [serverNotifs, setServerNotifs] = useState<any[]>([]);
+  const [seenIds, setSeenIds] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("gari_comment_seen") || "[]"); } catch (_) { return []; }
+  });
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("user_notifications")
+      .select("id, title, body, listing_id, created_at")
+      .eq("kind", "comment")
+      .order("created_at", { ascending: false })
+      .limit(30)
+      .then(({ data }: any) => { if (alive && Array.isArray(data)) setServerNotifs(data); }, () => {});
+    return () => { alive = false; };
+  }, []);
+  const openComment = (card: Card) => {
+    try {
+      const next = [card.id.replace("cmt-", ""), ...seenIds].slice(0, 200);
+      localStorage.setItem("gari_comment_seen", JSON.stringify(next));
+      setSeenIds(next);
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("gari_push_target", { detail: { listingId: card.listingId, focus: "comments" } }));
+  };
+
   const leave = (after?: () => void) => {
     if (ownEntry.current) {
       try { window.history.back(); } catch (_) {}
@@ -99,7 +125,7 @@ export default function NotificationsInbox({ language, listings, notifOff, onEna
     }
   };
 
-  const cards = useMemo<Card[]>(() => {
+  const baseCards = useMemo<Card[]>(() => {
     const out: Card[] = [];
     const pushCards: Card[] = [];
     try {
@@ -192,6 +218,19 @@ export default function NotificationsInbox({ language, listings, notifOff, onEna
     return [...pushCards, ...out];
   }, [listings, language]);
 
+  const commentCards: Card[] = serverNotifs
+    .filter((r) => r && r.listing_id && !seenIds.includes(String(r.id)) && Date.now() - new Date(r.created_at).getTime() < 14 * 86400000)
+    .map((r) => ({
+      id: "cmt-" + r.id,
+      kind: "comment" as const,
+      listingId: String(r.listing_id),
+      title: String(r.title || ""),
+      sub: String(r.body || ""),
+      date: (() => { try { return new Date(r.created_at).toLocaleDateString(bn ? "bn-BD" : "en-US", { month: "short", day: "numeric" }); } catch (_) { return ""; } })(),
+      items: [],
+    }));
+  const cards: Card[] = [...commentCards, ...baseCards.filter((c) => !(c.kind === "push" && !!c.listingId && isCommentTitle(c.title)))];
+
   const priceText = (l: PartListing): string => {
     const p = Number(l.price);
     return Number.isFinite(p) && p > 0 ? "৳ " + Math.round(p).toLocaleString("en-IN") : bn ? "আলোচনা সাপেক্ষ" : "Negotiable";
@@ -231,12 +270,12 @@ export default function NotificationsInbox({ language, listings, notifOff, onEna
             <div key={card.id} className="border-b border-slate-200 dark:border-slate-800">
               <button
                 type="button"
-                onClick={() => (isSell ? leave(onSell) : card.kind === "push" ? leave(() => { try { const kept = JSON.parse(localStorage.getItem("gari_push_inbox") || "[]").filter((x: any) => "push-" + x.id !== card.id); localStorage.setItem("gari_push_inbox", JSON.stringify(kept)); } catch (_) {} window.dispatchEvent(new CustomEvent("gari_push_target", { detail: { listingId: card.listingId, chatId: card.chatId } })); }) : setOpenId(open ? null : card.id))}
+                onClick={() => (isSell ? leave(onSell) : card.kind === "comment" ? leave(() => openComment(card)) : card.kind === "push" ? leave(() => { try { const kept = JSON.parse(localStorage.getItem("gari_push_inbox") || "[]").filter((x: any) => "push-" + x.id !== card.id); localStorage.setItem("gari_push_inbox", JSON.stringify(kept)); } catch (_) {} window.dispatchEvent(new CustomEvent("gari_push_target", { detail: { listingId: card.listingId, chatId: card.chatId } })); }) : setOpenId(open ? null : card.id))}
                 className="w-full flex items-start gap-3 px-4 py-3.5 text-left cursor-pointer active:bg-slate-100 dark:active:bg-slate-900"
               >
-                {isSell || card.kind === "push" ? (
+                {isSell || card.kind === "push" || card.kind === "comment" ? (
                   <div className="w-16 h-16 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-                    {card.kind === "push" ? <Bell className="w-7 h-7" /> : <Plus className="w-8 h-8" />}
+                    {card.kind === "push" || card.kind === "comment" ? <Bell className="w-7 h-7" /> : <Plus className="w-8 h-8" />}
                   </div>
                 ) : (
                   <div className="w-16 h-16 rounded-xl overflow-hidden grid grid-cols-2 grid-rows-2 gap-px bg-slate-300 dark:bg-slate-700 shrink-0">

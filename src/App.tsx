@@ -459,7 +459,11 @@ export default function App() {
       const d = ev?.detail || {};
       try {
         if (d.listingId) {
-          const found = await fetchListingById(String(d.listingId));
+          if (d.focus === "comments") {
+          (window as any).__gbScrollComments = true;
+          setTimeout(() => { (window as any).__gbScrollComments = false; }, 8000);
+        }
+        const found = await fetchListingById(String(d.listingId));
           if (found) {
             setActiveTab("market");
             setSelectedListing(found);
