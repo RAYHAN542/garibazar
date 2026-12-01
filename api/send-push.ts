@@ -136,6 +136,23 @@ export default async function handler(req: any, res: any) {
         return res.status(401).json({ error: "অননুমোদিত অনুরোধ।" });
       }
 
+      // 💬 (2026-12-01) কমেন্ট/রিপ্লাই পুশ: listing_comments ট্রিগার থেকে আসে
+      const cm = (req.body || {}).internalCommentPush;
+      if (cm) {
+        if (!cm.toUid || !cm.listingId) {
+          return res.status(400).json({ error: "তথ্য অসম্পূর্ণ।" });
+        }
+        const cmName = String(cm.fromName || "").slice(0, 40);
+        const sentComment = await sendPushToUid(
+          supabase,
+          String(cm.toUid),
+          cm.isReply ? "আপনার কমেন্টে উত্তর এসেছে 💬" : "আপনার পোস্টে নতুন কমেন্ট 💬",
+          (cmName ? cmName + ": " : "") + String(cm.text || "").slice(0, 100),
+          { listingId: String(cm.listingId), focus: "comments" }
+        );
+        return res.status(200).json({ success: true, sent: sentComment });
+      }
+
       // 🔔 (2026-11-11) গ) নতুন লিস্টিং এলে, যেসব লগইনহীন ডিভাইসের পছন্দের (ব্র্যান্ড/মডেল) সাথে মেলে
       //    (ডেটাবেসের notify_matching_devices ট্রিগার বেছে দেয়, দিনে ৩টা ও দুই পুশের মাঝে ২ ঘণ্টার সীমাসহ)
       //    শুধু তাদের টোকেনে পুশ। টোকেন device_push_tokens টেবিলে (register_device_push দিয়ে জমা)।
