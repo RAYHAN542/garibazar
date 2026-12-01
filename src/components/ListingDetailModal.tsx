@@ -39,6 +39,8 @@ const maskPhoneNumber = (num?: string): string => {
 // 🚀 বুস্ট করতে যোগাযোগের WhatsApp নম্বর
 const BOOST_WHATSAPP = "8801321450671";
 
+import ListingComments from "./ListingComments";
+
 interface ListingDetailModalProps {
   listing: PartListing;
   language: SupportedLanguage;
@@ -835,6 +837,9 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
               </div>
 
               {/* Seller Trust ratings segment removed */}
+        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-850">
+          <ListingComments listingId={String(listing.id)} sellerId={listing.sellerId} currentUser={currentUser} isAdmin={isAdmin} language={language} onLoginPrompt={onLoginPrompt} />
+        </div>
             </div>
 
             {/* 3. Seller number / Seller information */}

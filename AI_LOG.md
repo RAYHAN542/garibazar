@@ -117,3 +117,4 @@
 2026-12-01 | claude-chat | অটো স্টার ও ট্রাস্ট: Supabase seller_trust(p_seller) ফাংশন (পোস্ট, ভিউ, কল ক্লিক, চ্যাট থেকে পয়েন্ট, ১-৬ স্টার), ৩+ স্টারে Verified, ৬ স্টারে Trusted Verified, হার্ডকোড ব্যাজ সরানো | src/components/SellerShopPage.tsx
 2026-12-01 | claude | অস্থায়ী patch script দুটো মোছা | delete-post-btn.cjs, guest-recover.cjs
 2026-12-01 | claude-chat | সাপোর্ট ফর্ম সরল: শুধু মেসেজ (ধরন/ফোন/নাম/ইমেইল বাদ), লগইন ছাড়া পাঠাতে গেলে লগইন পপআপ; অ্যাডমিন রিপ্লাই আগের মতো 'আমার টিকেট' এ দেখায় (API/AdminPanel অপরিবর্তিত) | src/App.tsx
+2026-12-01 | claude-chat | পোস্ট ডিটেইলে কমেন্ট (Supabase listing_comments টেবিল: লগইন ছাড়া শুধু পড়া, ফোন নম্বর/লিংক ব্লক, রেট লিমিট, মালিক/অ্যাডমিন ডিলিট) | src/components/ListingComments.tsx, src/components/ListingDetailModal.tsx
