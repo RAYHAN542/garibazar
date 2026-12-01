@@ -118,3 +118,4 @@
 2026-12-01 | claude | অস্থায়ী patch script দুটো মোছা | delete-post-btn.cjs, guest-recover.cjs
 2026-12-01 | claude-chat | সাপোর্ট ফর্ম সরল: শুধু মেসেজ (ধরন/ফোন/নাম/ইমেইল বাদ), লগইন ছাড়া পাঠাতে গেলে লগইন পপআপ; অ্যাডমিন রিপ্লাই আগের মতো 'আমার টিকেট' এ দেখায় (API/AdminPanel অপরিবর্তিত) | src/App.tsx
 2026-12-01 | claude-chat | পোস্ট ডিটেইলে কমেন্ট (Supabase listing_comments টেবিল: লগইন ছাড়া শুধু পড়া, ফোন নম্বর/লিংক ব্লক, রেট লিমিট, মালিক/অ্যাডমিন ডিলিট) | src/components/ListingComments.tsx, src/components/ListingDetailModal.tsx
+2026-12-01 | claude-chat | কমেন্টে রিপ্লাই (listing_comments.parent_id), প্লেসহোল্ডার থেকে 'ফোন নম্বর' লেখা সরানো | src/components/ListingComments.tsx
