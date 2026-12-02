@@ -155,7 +155,7 @@ export default function ListingComments({ listingId, sellerId, currentUser, isAd
     <div ref={rootRef} className="space-y-3">
       <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
         <MessageCircle className="w-4 h-4 text-amber-500" />
-        {bn ? "কমেন্ট" : "Comments"}{total > 0 ? " (" + total + (more ? "+" : "") + ")" : ""}
+        {bn ? "কমেন্ট" : "Comments"}{total > 0 && <span className="text-base font-black text-red-500">{total}{more ? "+" : ""}</span>}
       </h4>
 
       {currentUser?.uid ? (
