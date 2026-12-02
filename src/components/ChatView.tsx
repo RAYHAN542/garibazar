@@ -14,6 +14,23 @@ const partnerLabel = (name: string | null | undefined, language: string): string
   ANON_NAMES.includes((name || "").trim().toLowerCase()) ? (language === "bn" ? "বেনামী" : "Anonymous") : (name as string);
 
 // দাম ০ বা ফাঁকা হলে "৳0" না দেখিয়ে "আলোচনা সাপেক্ষ" দেখানো হয় (ListingDetailModal এর মতোই)।
+// 🗑️ (2026-12-01) মেসেজে টিপে ধরে রাখা (লং-প্রেস) ও অন্য পক্ষের অপঠিত সংখ্যা
+let holdTimer: any = null;
+const holdProps = (onHold: () => void) => {
+  const clear = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+  return {
+    onTouchStart: () => { clear(); holdTimer = setTimeout(() => { holdTimer = null; onHold(); }, 550); },
+    onTouchEnd: clear,
+    onTouchMove: clear,
+    onTouchCancel: clear,
+    onContextMenu: (e: any) => { e.preventDefault(); clear(); onHold(); },
+  };
+};
+const partnerUnreadOf = (t: any, me: string): number =>
+  Object.entries((t && t.unreadCount) || {})
+    .filter(([k]) => k !== me)
+    .reduce((a, [, v]) => a + (Number(v) || 0), 0);
+
 const priceLabel = (price: number, language: string): string =>
   price > 0 ? `৳${price.toLocaleString("en-IN")}` : language === "bn" ? "আলোচনা সাপেক্ষ" : "Negotiable";
 
@@ -127,6 +144,13 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
   };
   useEffect(() => { if (initialListingToChat) setGroupOpen(false); }, [initialListingToChat]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const deleteMyMessage = async (msg: ChatMessage) => {
+    if (!/^[0-9a-f]{8}-/i.test(String(msg.id))) return;
+    if (!window.confirm(language === "bn" ? "মেসেজটি সবার জন্য মুছে ফেলবেন?" : "Delete this message for everyone?")) return;
+    setMessages((prev) => prev.filter((m) => m.id !== msg.id));
+    const { error } = await supabase.rpc("delete_chat_message", { p_message_id: msg.id });
+    if (error) console.warn("delete message failed:", error.message);
+  };
   const [newMessage, setNewMessage] = useState("");
   const [sendCooldownNotice, setSendCooldownNotice] = useState(false);
   const [loadingThreads, setLoadingThreads] = useState(true);
@@ -979,18 +1003,27 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
               ) : (
                 messages.map((msg) => {
                   const isOwn = msg.senderId === currentUser.uid;
+          const ownList = isOwn ? messages.filter((m) => m.senderId === currentUser.uid) : [];
+          const posFromEnd = isOwn ? ownList.length - 1 - ownList.findIndex((m) => m.id === msg.id) : -1;
+          const isSeen = isOwn && posFromEnd >= partnerUnreadOf(activeThread, currentUser.uid);
+          const isLastOwn = isOwn && posFromEnd === 0;
                   return (
                     <div
                       key={msg.id}
                       className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
                     >
-                      <div className={`max-w-[75%] rounded-2xl p-3 text-xs flex flex-col ${
+                      <div {...(isOwn ? holdProps(() => deleteMyMessage(msg)) : {})} className={`max-w-[75%] rounded-2xl p-3 text-xs flex flex-col ${
                         isOwn 
                           ? "bg-amber-500 text-slate-950 rounded-tr-none font-medium" 
                           : "bg-slate-800 text-slate-100 rounded-tl-none border border-slate-700/60"
                       }`}>
                         <span>{msg.text}</span>
-                        <span className={`text-[8.5px] mt-1 self-end font-mono leading-none ${
+                        {isLastOwn && (
+                <span className={"text-[10px] self-end mt-1 text-slate-950/80 " + (isSeen ? "font-extrabold" : "font-semibold")}>
+                  {isSeen ? (language === "bn" ? "দেখেছে ✓✓" : "Seen ✓✓") : (language === "bn" ? "পাঠানো হয়েছে ✓" : "Sent ✓")}
+                </span>
+              )}
+              <span className={`text-[8.5px] mt-1 self-end font-mono leading-none ${
                           isOwn ? "text-slate-950/60" : "text-slate-500"
                         }`}>
                           {msg.createdAt ? new Date(msg.createdAt.seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Sending..."}
