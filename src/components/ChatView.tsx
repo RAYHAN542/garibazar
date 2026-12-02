@@ -933,15 +933,17 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("gari_open_listing_by_id", { detail: { listingId: activeThread.listingId } }))}
-            className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-slate-800/60 border border-amber-500/30 text-left cursor-pointer active:scale-[0.99]"
+            className="w-full rounded-2xl bg-slate-800/60 border border-amber-500/30 text-left cursor-pointer active:scale-[0.99] overflow-hidden"
           >
-            <ImageWithFallback src={activeThread.listingImage} alt={activeThread.listingTitle} className="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-700" />
-            <div className="min-w-0 flex-1">
+            <img src={activeThread.listingImage || ""} alt="" referrerPolicy="no-referrer" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} className="w-full h-24 object-cover bg-slate-700" />
+            <div className="p-2.5">
               <p className="text-[10px] font-black uppercase tracking-widest text-amber-500">{language === "bn" ? "এই পোস্টের জন্য" : "About this post"}</p>
               <p className="text-sm font-bold text-slate-100 truncate">{activeThread.listingTitle}</p>
-              <p className="text-xs font-extrabold text-amber-500 font-mono">{priceLabel(activeThread.listingPrice, language)}</p>
+              <div className="flex items-center justify-between mt-0.5">
+                <span className="text-xs font-extrabold text-amber-500 font-mono">{priceLabel(activeThread.listingPrice, language)}</span>
+                <span className="text-xs font-bold text-amber-500">{language === "bn" ? "পোস্ট দেখুন" : "View post"} &rsaquo;</span>
+              </div>
             </div>
-            <span className="text-amber-500 text-xl font-black shrink-0">&rsaquo;</span>
           </button>
         )}
 
