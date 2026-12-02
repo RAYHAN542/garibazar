@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Send, Loader2, Trash2, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Send, Loader2, Trash2, Image as ImageIcon, X } from "lucide-react";
 import { uploadToCloudinary, getOptimizedImageUrl } from "../utils/cloudinary";
 import { supabase } from "../supabase";
 import type { SupportedLanguage } from "../types";
@@ -42,6 +42,7 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
   const [limit, setLimit] = useState(50);
   const [more, setMore] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [viewImg, setViewImg] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -188,6 +189,20 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
       className="fixed inset-0 z-[110] flex flex-col bg-slate-950 text-slate-100"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
+      {viewImg && (
+        <div className="fixed inset-0 z-[130] bg-black/95 flex items-center justify-center" onClick={() => setViewImg(null)}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setViewImg(null)}
+            className="absolute right-3 p-2 rounded-full bg-white/15 text-white cursor-pointer"
+            style={{ top: "calc(env(safe-area-inset-top) + 0.75rem)" }}
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img src={getOptimizedImageUrl(viewImg, 1600)} alt="" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain" />
+        </div>
+      )}
       <div className="flex items-center gap-3 px-3 py-3 border-b border-slate-800 bg-slate-900 shrink-0">
         <button type="button" onClick={onBack} className="p-1 text-slate-300 cursor-pointer" aria-label="Back">
           <ArrowLeft className="w-6 h-6" />
@@ -228,7 +243,7 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
                     <button type="button" onClick={() => m.name !== "App Admin" && onOpenProfile && onOpenProfile(m.senderId, m.name)} className="text-[10px] font-black text-amber-400 mb-1 truncate text-left cursor-pointer underline-offset-2 hover:underline">{m.name || (bn ? "ব্যবহারকারী" : "User")}</button>
                   )}
                   {m.image && (
-                <img src={getOptimizedImageUrl(m.image, 600)} alt="" loading="lazy" referrerPolicy="no-referrer" className="rounded-xl w-full max-h-72 object-cover mb-1" />
+                <img src={getOptimizedImageUrl(m.image, 600)} alt="" loading="lazy" referrerPolicy="no-referrer" onClick={() => setViewImg(m.image || null)} className="rounded-xl w-full max-h-72 object-cover mb-1 cursor-pointer" />
               )}
               {m.text && <span className="whitespace-pre-wrap break-words">{m.text}</span>}
                   <div className="flex items-center justify-end gap-2 mt-1">

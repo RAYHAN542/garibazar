@@ -125,3 +125,4 @@
 2026-12-01 | claude-chat | চ্যাটে ওপরে পোস্টের কার্ড (ছবি/টাইটেল/দাম, ট্যাপে পোস্ট খোলে, gari_open_listing_by_id ইভেন্ট) ও চ্যাট লিস্টে পোস্টের টাইটেল হাইলাইট | src/components/ChatView.tsx, src/App.tsx
 2026-12-01 | claude-chat | চ্যাটের পোস্ট কার্ড ছোট ব্যানার (৯৬px) করা, লেখা ছবির নিচে | src/components/ChatView.tsx
 2026-12-01 | claude-chat | চ্যাটে মেসেজ ডিলিট (লং-প্রেস, Supabase delete_chat_message RPC) ও ফেসবুকের মতো দেখেছে/পাঠানো হয়েছে (unread_count থেকে) | src/components/ChatView.tsx
+2026-12-01 | claude-chat | গ্রুপ চ্যাটের ছবিতে ট্যাপ করলে পুরো স্ক্রিনে বড় করে দেখা (লাইটবক্স) | src/components/GroupChat.tsx
