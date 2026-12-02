@@ -126,3 +126,4 @@
 2026-12-01 | claude-chat | চ্যাটের পোস্ট কার্ড ছোট ব্যানার (৯৬px) করা, লেখা ছবির নিচে | src/components/ChatView.tsx
 2026-12-01 | claude-chat | চ্যাটে মেসেজ ডিলিট (লং-প্রেস, Supabase delete_chat_message RPC) ও ফেসবুকের মতো দেখেছে/পাঠানো হয়েছে (unread_count থেকে) | src/components/ChatView.tsx
 2026-12-01 | claude-chat | গ্রুপ চ্যাটের ছবিতে ট্যাপ করলে পুরো স্ক্রিনে বড় করে দেখা (লাইটবক্স) | src/components/GroupChat.tsx
+2026-12-01 | claude-chat | পোস্ট ডিটেইল নতুন সাজানো: দাম, টাইটেল, বিক্রেতা+নম্বর, কল/চ্যাট বাটন ওপরে; মডেল (টাইটেলের সমান হলে লুকানো), বর্ণনা, কমেন্ট নিচে; ক্যাটাগরি চিপ বাদ | src/components/ListingDetailModal.tsx

@@ -777,11 +777,11 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
                 </span>
                 {/* দাম ০ বা ফাঁকা হলে "৳0" না দেখিয়ে "আলোচনা সাপেক্ষ" দেখানো হয় */}
                 {Number(listing.price) > 0 ? (
-                  <span className={`text-3xl font-black font-mono tracking-tight ${isSold ? 'line-through text-slate-450' : 'text-amber-500'}`}>
+                  <span className={`text-2xl font-black font-mono tracking-tight ${isSold ? 'line-through text-slate-450' : 'text-amber-500'}`}>
                     ৳{Number(listing.price).toLocaleString("en-IN")}
                   </span>
                 ) : (
-                  <span className={`text-2xl font-black tracking-tight ${isSold ? 'line-through text-slate-450' : 'text-amber-500'}`}>
+                  <span className={`text-xl font-black tracking-tight ${isSold ? 'line-through text-slate-450' : 'text-amber-500'}`}>
                     {language === "bn" ? "আলোচনা সাপেক্ষ" : "Negotiable"}
                   </span>
                 )}
@@ -798,9 +798,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
             {/* 2. Part name / Model */}
             <div>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs px-2.5 py-0.5 rounded-md font-bold uppercase tracking-tight">
-                  {(listing as any).partCategory || listing.category}
-                </span>
+                
                 {(listing.id.startsWith("local-") || listing.id.startsWith("temp-") || listing.id.startsWith("part-") || (listing as any).isDemo === true) && (
                   <span className="bg-amber-500/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 text-[10px] px-2 py-0.5 rounded-md font-extrabold uppercase tracking-tight border border-amber-500/20 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
@@ -817,30 +815,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
                 {listing.title}
               </h3>
 
-              <div className="mt-3 p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-850 rounded-xl">
-                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block mb-0.5">
-                  {language === "bn" ? "মডেল ও ফিটিং স্পেসিফিকেশন" : "Model & Fitability Spec"}
-                </span>
-                <p className="text-base font-bold text-slate-800 dark:text-slate-100 font-sans">
-                  {listing.model}
-                </p>
               </div>
-
-              {/* Spares description details block */}
-              <div className="mt-3">
-                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block mb-1">
-                  {language === "bn" ? "প্রোডাক্টের বিবরণ" : "Parts Detail Description"}
-                </span>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans bg-slate-50/55 dark:bg-slate-955/30 p-3.5 rounded-xl border border-slate-100 dark:border-slate-850">
-                  {listing.description || (language === "bn" ? "কোনো টেকনিকাল বিবরণ দেওয়া হয়নি।" : "No technical description provided.")}
-                </p>
-              </div>
-
-              {/* Seller Trust ratings segment removed */}
-        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-850">
-          <ListingComments listingId={String(listing.id)} sellerId={listing.sellerId} currentUser={currentUser} isAdmin={isAdmin} language={language} onLoginPrompt={onLoginPrompt} />
-        </div>
-            </div>
 
             {/* 3. Seller number / Seller information */}
             <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-150 dark:border-slate-850 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -905,7 +880,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
                         if (!fetchedContactNumber) { e.preventDefault(); setShowPhoneNumber(true); return; }
                         handleContactClick();
                       }}
-                      className="font-mono font-black text-xl text-amber-500 hover:text-amber-600 hover:underline block cursor-pointer"
+                      className="font-mono font-black text-lg text-amber-500 hover:text-amber-600 hover:underline block cursor-pointer"
                     >
                       📞 {contactLoading ? "..." : (isOwner || isAdmin || showPhoneNumber) ? (fetchedContactNumber || "—") : maskPhoneNumber(fetchedContactNumber)}
                     </a>
@@ -927,6 +902,53 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
               </div>
             </div>
 
+            
+        {!isOwner && !isSold && (
+          <div className="flex gap-2 mt-3">
+            <button
+              type="button"
+              onClick={() => { (document.getElementById("detail-contact-tele") as HTMLAnchorElement | null)?.click(); }}
+              className="flex-[1.3] h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-base flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>📞</span>{language === "bn" ? "কল করুন" : "Call"}
+            </button>
+            {onInitiateSellerChat && (
+              <button
+                type="button"
+                onClick={() => onInitiateSellerChat(listing)}
+                className="flex-1 h-12 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-black text-base flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>💬</span>{language === "bn" ? "চ্যাট" : "Chat"}
+              </button>
+            )}
+          </div>
+        )}
+
+        {String(listing.model || "").trim() !== "" && String(listing.model).trim().toLowerCase() !== String(listing.title || "").trim().toLowerCase() && (
+          <div className="mt-3 p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-850 rounded-xl">
+                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block mb-0.5">
+                  {language === "bn" ? "মডেল ও ফিটিং স্পেসিফিকেশন" : "Model & Fitability Spec"}
+                </span>
+                <p className="text-base font-bold text-slate-800 dark:text-slate-100 font-sans">
+                  {listing.model}
+                </p>
+              </div>
+        )}
+
+              {/* Spares description details block */}
+              <div className="mt-3">
+                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block mb-1">
+                  {language === "bn" ? "প্রোডাক্টের বিবরণ" : "Parts Detail Description"}
+                </span>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans bg-slate-50/55 dark:bg-slate-955/30 p-3.5 rounded-xl border border-slate-100 dark:border-slate-850">
+                  {listing.description || (language === "bn" ? "কোনো টেকনিকাল বিবরণ দেওয়া হয়নি।" : "No technical description provided.")}
+                </p>
+              </div>
+
+              {/* Seller Trust ratings segment removed */}
+        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-850">
+          <ListingComments listingId={String(listing.id)} sellerId={listing.sellerId} currentUser={currentUser} isAdmin={isAdmin} language={language} onLoginPrompt={onLoginPrompt} />
+        </div>
             {/* Owner-only: Mark as Sold toggle */}
             {isOwner && (
               <div className="flex items-center justify-between gap-3 p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-150 dark:border-slate-850 rounded-xl">
