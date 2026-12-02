@@ -122,3 +122,4 @@
 2026-12-01 | claude-chat | কমেন্ট/রিপ্লাইয়ে নোটিফিকেশন: DB ট্রিগার notify_listing_comment + api internalCommentPush (ট্যাপে পোস্ট খোলে); রাত ১২-৮টা শুধু ইনবক্স | api/send-push.ts
 2026-12-01 | claude-chat | নোটিফিকেশন ইনবক্সে কমেন্ট/রিপ্লাই কার্ড (user_notifications kind=comment, DB ট্রিগারে kind বসে), ট্যাপে পোস্ট খুলে কমেন্টে স্ক্রল | src/components/NotificationsInbox.tsx, src/App.tsx, src/components/ListingComments.tsx
 2026-12-01 | claude-chat | কমেন্টের সংখ্যা লাল ও মোটা দেখানো | src/components/ListingComments.tsx
+2026-12-01 | claude-chat | চ্যাটে ওপরে পোস্টের কার্ড (ছবি/টাইটেল/দাম, ট্যাপে পোস্ট খোলে, gari_open_listing_by_id ইভেন্ট) ও চ্যাট লিস্টে পোস্টের টাইটেল হাইলাইট | src/components/ChatView.tsx, src/App.tsx

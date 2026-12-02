@@ -487,6 +487,19 @@ export default function App() {
     return () => window.removeEventListener("gari_admin_open_listing", onAdminOpen);
   }, []);
 
+  useEffect(() => {
+    const onOpenById = async (ev: any) => {
+      const id = ev?.detail?.listingId;
+      if (!id) return;
+      try {
+        const found = await fetchListingById(String(id));
+        if (found) setSelectedListing(found);
+      } catch (_) {}
+    };
+    window.addEventListener("gari_open_listing_by_id", onOpenById);
+    return () => window.removeEventListener("gari_open_listing_by_id", onOpenById);
+  }, []);
+
   const [hasOpenedSharedListing, setHasOpenedSharedListing] = useState(false);
   useEffect(() => {
     if (hasOpenedSharedListing) return;

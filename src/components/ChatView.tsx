@@ -849,9 +849,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
                         {priceLabel(thread.listingPrice, language)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-300 font-medium truncate mb-0.5">
-                      {thread.listingTitle}
-                    </p>
+                    <p className="text-xs text-amber-500 font-bold truncate mb-0.5">📌 {thread.listingTitle}</p>
                     <p className="text-[10px] text-slate-500 truncate leading-tight">
                       {thread.lastMessage}
                     </p>
@@ -930,7 +928,24 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
                   : "Keep correspondence inside. Never issue advanced payments before physical item inspection."}
               </div>
 
-              {/* Load Older Messages Button */}
+              {/* 📌 (2026-12-01) কোন পোস্টের জন্য চ্যাট: পোস্টের কার্ড, ট্যাপে পোস্ট খোলে */}
+        {activeThread.listingId && !String(activeThread.listingId).startsWith("direct-") && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("gari_open_listing_by_id", { detail: { listingId: activeThread.listingId } }))}
+            className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-slate-800/60 border border-amber-500/30 text-left cursor-pointer active:scale-[0.99]"
+          >
+            <ImageWithFallback src={activeThread.listingImage} alt={activeThread.listingTitle} className="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-700" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-black uppercase tracking-widest text-amber-500">{language === "bn" ? "এই পোস্টের জন্য" : "About this post"}</p>
+              <p className="text-sm font-bold text-slate-100 truncate">{activeThread.listingTitle}</p>
+              <p className="text-xs font-extrabold text-amber-500 font-mono">{priceLabel(activeThread.listingPrice, language)}</p>
+            </div>
+            <span className="text-amber-500 text-xl font-black shrink-0">&rsaquo;</span>
+          </button>
+        )}
+
+        {/* Load Older Messages Button */}
               {hasMoreMessages && (
                 <div className="text-center py-1">
                   <button
