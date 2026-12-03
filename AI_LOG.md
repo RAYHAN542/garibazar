@@ -130,3 +130,4 @@
 2026-12-01 | claude-chat | পোস্ট ডিটেইল কমপ্যাক্ট ডিজাইন: দামের বক্স বাদ (এক লাইন), বিক্রেতা এক লাইনে + অটো ভেরিফাইড/স্টার (seller_trust), নম্বর Call বাটনের ভেতরে, বর্ণনা বক্স ছাড়া + আরও দেখুন | src/components/ListingDetailModal.tsx
 2026-12-01 | claude-chat | পোস্ট ডিটেইল: নিচের ডুপ্লিকেট 'ইন-অ্যাপ চ্যাট' বাটন সরানো, মডেল বক্স এক লাইনের লেখা | src/components/ListingDetailModal.tsx
 2026-12-01 | claude-chat | টেনে রিফ্রেশ বন্ধ (overscroll-behavior-y: none), এখন সামান্য টানে পেজ রিলোড হয় না | src/index.css
+2026-12-01 | claude-chat | টেনে রিফ্রেশ বন্ধ (টাচ ধরে: পেজের ওপরে নিচে টানলে preventDefault, ভেতরের স্ক্রল/সোয়াইপ ঠিক থাকে) | src/utils/noPullRefresh.ts, src/main.tsx
