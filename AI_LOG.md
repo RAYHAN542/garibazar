@@ -131,3 +131,4 @@
 2026-12-01 | claude-chat | পোস্ট ডিটেইল: নিচের ডুপ্লিকেট 'ইন-অ্যাপ চ্যাট' বাটন সরানো, মডেল বক্স এক লাইনের লেখা | src/components/ListingDetailModal.tsx
 2026-12-01 | claude-chat | টেনে রিফ্রেশ বন্ধ (overscroll-behavior-y: none), এখন সামান্য টানে পেজ রিলোড হয় না | src/index.css
 2026-12-01 | claude-chat | টেনে রিফ্রেশ বন্ধ (টাচ ধরে: পেজের ওপরে নিচে টানলে preventDefault, ভেতরের স্ক্রল/সোয়াইপ ঠিক থাকে) | src/utils/noPullRefresh.ts, src/main.tsx
+2026-12-01 | claude-chat | টেনে রিফ্রেশের ভুল রিলোড ঠিক: ভেতরের তালিকা/মডাল/চ্যাট থেকে টানলে রিলোড নয়, শুধু প্রধান পেজের একদম ওপরে ও বেশি টানলে (THRESHOLD 80) | src/components/PullToRefresh.tsx
