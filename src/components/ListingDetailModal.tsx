@@ -81,6 +81,19 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
   // অকারণে extra read না হয়)।
   const [fetchedContactNumber, setFetchedContactNumber] = useState<string | undefined>(listing.contactNumber);
   const [contactLoading, setContactLoading] = useState(false);
+  const [descOpen, setDescOpen] = useState(false);
+  const [sellerTrust, setSellerTrust] = useState<{ stars: number; verified: boolean } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setSellerTrust(null);
+    const sid = (listing as any)?.sellerId;
+    if (!sid || sid === "unregistered" || sid === "demo-seller") return;
+    supabase.rpc("seller_trust", { p_seller: sid }).then(({ data }: any) => {
+      const r = Array.isArray(data) ? data[0] : data;
+      if (alive && r) setSellerTrust({ stars: r.stars || 0, verified: !!r.verified });
+    }, () => {});
+    return () => { alive = false; };
+  }, [(listing as any)?.sellerId]);
   
   const modalImages = listing.images && listing.images.length > 0 ? listing.images : [listing.image];
 
@@ -770,32 +783,24 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
             )}
 
             {/* 1. Dam (Price) */}
-            <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-xl flex items-center justify-between">
-              <div>
-                <span className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">
-                  {language === "bn" ? "দাম (মূল্য)" : "Price (Dam)"}
-                </span>
-                {/* দাম ০ বা ফাঁকা হলে "৳0" না দেখিয়ে "আলোচনা সাপেক্ষ" দেখানো হয় */}
-                {Number(listing.price) > 0 ? (
-                  <span className={`text-2xl font-black font-mono tracking-tight ${isSold ? 'line-through text-slate-450' : 'text-amber-500'}`}>
-                    ৳{Number(listing.price).toLocaleString("en-IN")}
-                  </span>
-                ) : (
-                  <span className={`text-xl font-black tracking-tight ${isSold ? 'line-through text-slate-450' : 'text-amber-500'}`}>
-                    {language === "bn" ? "আলোচনা সাপেক্ষ" : "Negotiable"}
-                  </span>
-                )}
-              </div>
-              {Number(listing.price) > 0 && (
-                <div className="text-right">
-                  <span className="text-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-455 font-extrabold px-2.5 py-1 rounded">
-                    {language === "bn" ? "ফিক্সড দাম" : "Fixed Price"}
-                  </span>
-                </div>
-              )}
-            </div>
+        <div className="flex items-center justify-between gap-2">
+          {Number(listing.price) > 0 ? (
+            <span className={`text-2xl font-black font-mono tracking-tight text-amber-600 dark:text-amber-400 ${isSold ? "line-through opacity-60" : ""}`}>
+              ৳{Number(listing.price).toLocaleString("en-IN")}
+            </span>
+          ) : (
+            <span className={`text-xl font-black tracking-tight text-amber-600 dark:text-amber-400 ${isSold ? "line-through opacity-60" : ""}`}>
+              {language === "bn" ? "আলোচনা সাপেক্ষ" : "Negotiable"}
+            </span>
+          )}
+          {Number(listing.price) > 0 && (
+            <span className="text-xs bg-amber-500/15 text-amber-700 dark:text-amber-400 font-extrabold px-2 py-1 rounded-md">
+              {language === "bn" ? "ফিক্সড দাম" : "Fixed Price"}
+            </span>
+          )}
+        </div>
 
-            {/* 2. Part name / Model */}
+        {/* 2. Part name / Model */}
             <div>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                 
@@ -811,118 +816,90 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
                 </span>
               </div>
 
-              <h3 id="detail-part-title" className="text-2xl font-black text-slate-900 dark:text-white font-sans tracking-tight">
+              <h3 id="detail-part-title" className="text-xl font-black text-slate-900 dark:text-white font-sans tracking-tight">
                 {listing.title}
               </h3>
 
               </div>
 
-            {/* 3. Seller number / Seller information */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-150 dark:border-slate-850 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              {isAdmin ? (
-                <div 
-                  className={`flex items-center gap-3 ${onViewSellerShop ? "cursor-pointer hover:opacity-85 active:scale-98 transition-all group/seller" : ""}`}
-                  onClick={() => {
-                    if (onViewSellerShop) {
-                      onViewSellerShop(
-                        listing.sellerId || "unregistered",
-                        listing.sellerName,
-                        (listing as any).sellerPhoto || "",
-                        listing.location || "Dhaka",
-                        fetchedContactNumber || ""
-                      );
-                    }
-                  }}
-                >
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-955 font-black text-lg flex items-center justify-center uppercase shadow-md shadow-amber-500/10 group-hover/seller:rotate-6 transition-transform">
-                    {isAnonSeller(listing.sellerName) ? "👤" : (listing.sellerName?.charAt(0)?.toUpperCase() || "S")}
-                  </div>
-                  <div>
-                    <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">
-                      {language === "bn" ? "বিক্রেতার নাম (দোকান দেখুন 🛒)" : "Seller Name (View Shop 🛒)"}
-                    </span>
-                    <p className="font-extrabold text-slate-850 dark:text-white text-base group-hover/seller:text-amber-500 transition-colors">
-                      {sellerLabel(listing.sellerName, language)}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-955 font-black text-lg flex items-center justify-center uppercase shadow-md shadow-amber-500/10">
-                    {isAnonSeller(listing.sellerName) ? "👤" : (listing.sellerName?.charAt(0)?.toUpperCase() || "S")}
-                  </div>
-                  <div>
-                    <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">
-                      {language === "bn" ? "বিক্রেতা" : "Seller"}
-                    </span>
-                    <p className="font-extrabold text-slate-850 dark:text-white text-base">
-                      {sellerLabel(listing.sellerName, language)}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <div className="border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-800 pt-3 sm:pt-0 sm:pl-4 flex-1">
-                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">
-                  {language === "bn" ? "বিক্রেতার মোবাইল নাম্বার" : "Seller Mobile Number"}
-                </span>
-                {isSold ? (
-                  <span className="font-sans font-bold text-sm text-slate-450 block mt-1">
-                    {language === "bn" ? "প্রোডাক্ট বিক্রিত (নাম্বার অবরুদ্ধ)" : "Sold out (Number hidden)"}
+            {/* 3. Seller + Call / Chat (compact) */}
+        <div className="mt-3">
+          <div
+            className={`flex items-center gap-3 p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl ${isAdmin && onViewSellerShop ? "cursor-pointer active:scale-[0.99]" : ""}`}
+            onClick={() => {
+              if (isAdmin && onViewSellerShop) {
+                onViewSellerShop(listing.sellerId || "unregistered", listing.sellerName, (listing as any).sellerPhoto || "", listing.location || "Dhaka", fetchedContactNumber || "");
+              }
+            }}
+          >
+            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 font-black flex items-center justify-center shrink-0">
+              {isAnonSeller(listing.sellerName) ? "👤" : (listing.sellerName?.charAt(0)?.toUpperCase() || "S")}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-extrabold text-sm text-slate-900 dark:text-white truncate">{sellerLabel(listing.sellerName, language)}</span>
+                {sellerTrust && sellerTrust.verified && (
+                  <span className="text-[10px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded-md">
+                    {sellerTrust.stars >= 6 ? (language === "bn" ? "ট্রাস্টেড ভেরিফাইড" : "Trusted Verified") : (language === "bn" ? "ভেরিফাইড" : "Verified")}
                   </span>
-                ) : (
-                  <div className="flex items-center gap-3 mt-1 flex-wrap">
-                    <a 
-                      id="detail-contact-tele"
-                      href={`tel:${fetchedContactNumber || ""}`} 
-                      onClick={(e) => {
-                        // number not shown yet: reveal it instead of dialing an empty number (not a call click)
-                        if (!fetchedContactNumber) { e.preventDefault(); setShowPhoneNumber(true); return; }
-                        handleContactClick();
-                      }}
-                      className="font-mono font-black text-lg text-amber-500 hover:text-amber-600 hover:underline block cursor-pointer"
-                    >
-                      📞 {contactLoading ? "..." : (isOwner || isAdmin || showPhoneNumber) ? (fetchedContactNumber || "—") : maskPhoneNumber(fetchedContactNumber)}
-                    </a>
-                    {!isOwner && !isAdmin && !showPhoneNumber && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setShowPhoneNumber(true);
-                        }}
-                        className="text-xs font-bold text-amber-600 dark:text-amber-450 underline underline-offset-2"
-                      >
-                        {language === "bn" ? "নাম্বার দেখুন" : "Show number"}
-                      </button>
-                    )}
-                  </div>
                 )}
               </div>
+              {sellerTrust && sellerTrust.stars > 0 && (
+                <div className="text-xs tracking-wider text-amber-500 leading-none mt-0.5">
+                  {"★".repeat(sellerTrust.stars)}<span className="text-slate-400/50">{"★".repeat(6 - sellerTrust.stars)}</span>
+                </div>
+              )}
             </div>
-
-            
-        {!isOwner && !isSold && (
-          <div className="flex gap-2 mt-3">
-            <button
-              type="button"
-              onClick={() => { (document.getElementById("detail-contact-tele") as HTMLAnchorElement | null)?.click(); }}
-              className="flex-[1.3] h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-base flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>📞</span>{language === "bn" ? "কল করুন" : "Call"}
-            </button>
-            {onInitiateSellerChat && (
-              <button
-                type="button"
-                onClick={() => onInitiateSellerChat(listing)}
-                className="flex-1 h-12 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-black text-base flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>💬</span>{language === "bn" ? "চ্যাট" : "Chat"}
-              </button>
+            {isAdmin && onViewSellerShop && (
+              <span className="text-xs font-bold text-slate-500 shrink-0">{language === "bn" ? "দোকান" : "Shop"} &rsaquo;</span>
             )}
           </div>
-        )}
+
+          {!isOwner && !isSold && (
+            <div className="flex gap-2 mt-2.5">
+              <a
+                id="detail-contact-tele"
+                href={`tel:${fetchedContactNumber || ""}`}
+                onClick={(e) => {
+                  // number not shown yet: reveal it instead of dialing an empty number (not a call click)
+                  if (!fetchedContactNumber) { e.preventDefault(); setShowPhoneNumber(true); return; }
+                  handleContactClick();
+                }}
+                className="flex-[1.6] h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 flex flex-col items-center justify-center leading-tight cursor-pointer"
+              >
+                <span className="font-black text-base">📞 {language === "bn" ? "কল করুন" : "Call"}</span>
+                <span className="font-mono text-xs font-bold">
+                  {contactLoading ? "..." : (isAdmin || showPhoneNumber) ? (fetchedContactNumber || "—") : maskPhoneNumber(fetchedContactNumber)}
+                </span>
+              </a>
+              {onInitiateSellerChat && (
+                <button
+                  type="button"
+                  onClick={() => onInitiateSellerChat(listing)}
+                  className="flex-1 h-12 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-black text-base flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>💬</span>{language === "bn" ? "চ্যাট" : "Chat"}
+                </button>
+              )}
+            </div>
+          )}
+          {!isOwner && !isSold && !isAdmin && !showPhoneNumber && (
+            <button
+              type="button"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowPhoneNumber(true); }}
+              className="mt-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 underline underline-offset-2 cursor-pointer"
+            >
+              {language === "bn" ? "নম্বর দেখুন" : "Show number"}
+            </button>
+          )}
+          {isOwner && (
+            <p className="mt-2 text-xs font-mono font-bold text-slate-500">📞 {fetchedContactNumber || "—"}</p>
+          )}
+          {isSold && (
+            <p className="mt-2 text-sm font-bold text-slate-500">{language === "bn" ? "এই প্রোডাক্ট বিক্রি হয়ে গেছে" : "This item is sold"}</p>
+          )}
+        </div>
+        
 
         {String(listing.model || "").trim() !== "" && String(listing.model).trim().toLowerCase() !== String(listing.title || "").trim().toLowerCase() && (
           <div className="mt-3 p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-850 rounded-xl">
@@ -937,12 +914,13 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
 
               {/* Spares description details block */}
               <div className="mt-3">
-                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block mb-1">
-                  {language === "bn" ? "প্রোডাক্টের বিবরণ" : "Parts Detail Description"}
-                </span>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans bg-slate-50/55 dark:bg-slate-955/30 p-3.5 rounded-xl border border-slate-100 dark:border-slate-850">
+                
+                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-sans whitespace-pre-line break-words" style={descOpen ? undefined : { display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                   {listing.description || (language === "bn" ? "কোনো টেকনিকাল বিবরণ দেওয়া হয়নি।" : "No technical description provided.")}
                 </p>
+          {!descOpen && String(listing.description || "").length > 140 && (
+            <button type="button" onClick={() => setDescOpen(true)} className="mt-1 text-sm font-bold text-amber-600 dark:text-amber-400 cursor-pointer">{language === "bn" ? "আরও দেখুন" : "See more"}</button>
+          )}
               </div>
 
               {/* Seller Trust ratings segment removed */}
