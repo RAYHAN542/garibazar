@@ -902,14 +902,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
         
 
         {String(listing.model || "").trim() !== "" && String(listing.model).trim().toLowerCase() !== String(listing.title || "").trim().toLowerCase() && (
-          <div className="mt-3 p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-850 rounded-xl">
-                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block mb-0.5">
-                  {language === "bn" ? "মডেল ও ফিটিং স্পেসিফিকেশন" : "Model & Fitability Spec"}
-                </span>
-                <p className="text-base font-bold text-slate-800 dark:text-slate-100 font-sans">
-                  {listing.model}
-                </p>
-              </div>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300"><span className="font-bold text-slate-500 dark:text-slate-400">{language === "bn" ? "মডেল" : "Model"}: </span>{listing.model}</p>
         )}
 
               {/* Spares description details block */}
@@ -1024,24 +1017,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
               </div>
               )}
 
-              {!isOwner && (
-                <div className="flex-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (onInitiateSellerChat) {
-                        onInitiateSellerChat(listing);
-                      }
-                    }}
-                    className="w-full py-3 px-5 rounded-xl font-bold text-xs transition-all duration-250 flex items-center justify-center gap-2 cursor-pointer border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/30 text-slate-800 dark:text-slate-100 bg-slate-100/5"
-                  >
-                    <MessageSquare className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>
-                      {language === "bn" ? "ইন-অ্যাপ চ্যাট করুন" : "Start In-App Chat"}
-                    </span>
-                  </button>
-                </div>
-              )}
+              
 
               {/* Share Option */}
               <button
