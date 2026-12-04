@@ -136,3 +136,5 @@
 2026-12-01 | claude-chat | স্ক্রল ফিক্স: গ্লোবাল noPullRefresh টাচ-ব্লকার সম্পূর্ণ সরানো (১ আঙুলে স্ক্রল আটকাত) | src/main.tsx, src/utils/noPullRefresh.ts
 2026-12-01 | claude-chat | স্ক্রল ফিক্স: index.css-এর overscroll-behavior-y নিয়ম সরানো (স্ক্রল আটকানোর সন্দেহ) | src/index.css
 2026-12-04 | claude-chat | সাপোর্ট অংশের নাম সহজ: 'সাহায্য চাই', 'আমাদের জানান', 'আপনার কথা লিখুন', 'পাঠিয়ে দিন', 'আমার বার্তা ও উত্তর', 'অপেক্ষায়' (টিকেট শব্দ বাদ; bn+en) | src/App.tsx
+
+2026-12-05 | claude | রেফারেল ডাটাবেস (referral_claims টেবিল ও referral_* ফাংশন, Supabase) | DB only
