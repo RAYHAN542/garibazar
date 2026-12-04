@@ -1840,7 +1840,7 @@ export default function App() {
       setSupportError(
         err?.message === "Failed to fetch"
           ? (language === "bn" ? "নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।" : "Network error. Please try again.")
-          : (err?.message || (language === "bn" ? "টিকেট জমা দেওয়া যায়নি।" : "Couldn't submit ticket."))
+          : (err?.message || (language === "bn" ? "বার্তা পাঠানো যায়নি।" : "Couldn't send your message."))
       );
     } finally {
       setIsSupportSubmitting(false);
@@ -2889,7 +2889,7 @@ export default function App() {
                         </div>
                         <div>
                           <p className="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">
-                            {language === "bn" ? "সাহায্য ও সাপোর্ট" : "Help & Support"}
+                            {language === "bn" ? "সাহায্য চাই" : "Need Help?"}
                           </p>
                           
                         </div>
@@ -2903,7 +2903,7 @@ export default function App() {
                       <div className="p-5 bg-slate-50/55 dark:bg-slate-950/35 border-t border-slate-100 dark:border-slate-800/60 animate-slide-down space-y-4">
                         <form onSubmit={handleSupportSubmit} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-150 dark:border-slate-800/80 shadow-xs space-y-3.5">
                           <h5 className="font-extrabold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-wide">
-                            {language === "bn" ? "সাপোর্ট রিকোয়েস্ট পাঠান" : "Open a Support Ticket"}
+                            {language === "bn" ? "আমাদের জানান" : "Write to Us"}
                           </h5>
                           
                           {supportSuccess ? (
@@ -2911,8 +2911,8 @@ export default function App() {
                               <Check className="w-4 h-4 text-emerald-500" />
                               <span>
                                 {language === "bn" 
-                                  ? "আপনার মেসেজটি সফলভাবে টিমের কাছে পাঠানো হয়েছে! ২৪ ঘণ্টার মধ্যে যোগাযোগ করা হবে।" 
-                                  : "Support ticket opened successfully! We will get back to you within 24 hours."}
+                                  ? "আপনার বার্তা পৌঁছে গেছে। ২৪ ঘণ্টার মধ্যে উত্তর পাবেন।" 
+                                  : "Message received. We'll reply within 24 hours."}
                               </span>
                             </div>
                           ) : (
@@ -2930,14 +2930,14 @@ export default function App() {
 
                   <div>
                                 <label className="text-[10px] text-slate-400 font-bold block mb-1">
-                                  {language === "bn" ? "আপনার বার্তা / অভিযোগ" : "Message or Feedback"}
+                                  {language === "bn" ? "আপনার কথা লিখুন" : "Your message"}
                                 </label>
                                 <textarea
                                   rows={3}
                                   required
                                   value={supportMessage}
                                   onChange={(e) => setSupportMessage(e.target.value)}
-                                  placeholder={language === "bn" ? "আপনার সাহায্যপ্রার্থী মেসেজটি এখানে লিখুন..." : "Describe how we can help you today..."}
+                                  placeholder={language === "bn" ? "আপনার সমস্যা বা কথা এখানে লিখুন..." : "Write your problem here..."}
                                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-2 px-3 rounded-xl text-xs focus:ring-1 focus:ring-amber-500 focus:outline-none dark:text-white font-semibold"
                                 />
                               </div>
@@ -2955,7 +2955,7 @@ export default function App() {
                                 ) : (
                                   <>
                                     <Send className="w-4 h-4 shrink-0" />
-                                    <span>{language === "bn" ? "মেসেজ পাঠান" : "Submit Ticket"}</span>
+                                    <span>{language === "bn" ? "পাঠিয়ে দিন" : "Send"}</span>
                                   </>
                                 )}
                               </button>
@@ -2966,7 +2966,7 @@ export default function App() {
                         {user?.uid && myTickets.length > 0 && (
                           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-150 dark:border-slate-800/80 shadow-xs space-y-3">
                             <h5 className="font-extrabold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-wide">
-                              {language === "bn" ? "আমার টিকেট" : "My Tickets"}
+                              {language === "bn" ? "আমার বার্তা ও উত্তর" : "My messages & replies"}
                             </h5>
                             {myTickets.map((t) => (
                               <div key={t.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
@@ -2979,7 +2979,7 @@ export default function App() {
                                       ? (language === "bn" ? "উত্তর এসেছে" : "Replied")
                                       : t.status === "resolved"
                                       ? (language === "bn" ? "সমাধান হয়েছে" : "Resolved")
-                                      : (language === "bn" ? "অপেক্ষমান" : "Pending")}
+                                      : (language === "bn" ? "অপেক্ষায়" : "Waiting")}
                                   </span>
                                 </div>
                                 <p className="text-xs text-slate-700 dark:text-slate-300 font-medium whitespace-pre-wrap">{t.message}</p>
