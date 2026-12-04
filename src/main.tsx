@@ -1,4 +1,3 @@
-import "./utils/noPullRefresh";
 import "./utils/gariReview";
 import "./utils/gariBadge";
 import { startAdPreload } from "./utils/nativeAdPool";

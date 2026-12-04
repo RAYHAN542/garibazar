@@ -132,3 +132,4 @@
 2026-12-01 | claude-chat | টেনে রিফ্রেশ বন্ধ (overscroll-behavior-y: none), এখন সামান্য টানে পেজ রিলোড হয় না | src/index.css
 2026-12-01 | claude-chat | টেনে রিফ্রেশ বন্ধ (টাচ ধরে: পেজের ওপরে নিচে টানলে preventDefault, ভেতরের স্ক্রল/সোয়াইপ ঠিক থাকে) | src/utils/noPullRefresh.ts, src/main.tsx
 2026-12-01 | claude-chat | টেনে রিফ্রেশের ভুল রিলোড ঠিক: ভেতরের তালিকা/মডাল/চ্যাট থেকে টানলে রিলোড নয়, শুধু প্রধান পেজের একদম ওপরে ও বেশি টানলে (THRESHOLD 80) | src/components/PullToRefresh.tsx
+2026-12-01 | claude-chat | স্ক্রল সমস্যা: গ্লোবাল noPullRefresh টাচ-ব্লকার সরানো (রিলোডের আসল ফিক্স PullToRefresh.tsx-এ আছে) | src/main.tsx, src/utils/noPullRefresh.ts
