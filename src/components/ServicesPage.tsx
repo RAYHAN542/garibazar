@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { X, Gift, Loader2, PlayCircle, Zap, ArrowLeft, ChevronRight } from "lucide-react";
+import { X, Gift, Loader2, PlayCircle, Zap, ArrowLeft, ChevronRight, Check } from "lucide-react";
 import { supabase } from "../supabase";
 import { nativeFetch } from "../utils/nativeFetch";
 import { apiUrl } from "../utils/apiBase";
@@ -12,6 +12,7 @@ const COST_7 = 50;
 const SAMPLE_SRC = "/boost-sample.jpg";
 
 type View = "list" | "boost";
+type MyPost = { id: string; title: string; price: number | null; img: string };
 
 async function callDraw(body: Record<string, unknown>): Promise<{ ok: boolean; data: any }> {
   const { data: { session } } = await supabase.auth.getSession();
@@ -53,6 +54,8 @@ export default function ServicesPage({
   const [msg, setMsg] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [boosted, setBoosted] = useState<Set<string>>(new Set());
+  const [mine, setMine] = useState<MyPost[] | null>(null);
+  const [q, setQ] = useState("");
 
   useEffect(() => { viewRef.current = view; }, [view]);
 
@@ -83,11 +86,51 @@ export default function ServicesPage({
     return () => { alive = false; };
   }, [view, user?.uid]);
 
-  const eligible = useMemo(
-    () => listings.filter((l) => l.sellerId === user?.uid && !l.isAd && !boosted.has(l.id)),
-    [listings, user?.uid, boosted]
+  // নিজের সব পোস্ট সরাসরি ডাটাবেস থেকে (হোম ফিডের সীমিত তালিকা থেকে না)
+  useEffect(() => {
+    if (view !== "boost" || !user?.uid) return;
+    let alive = true;
+    (async () => {
+      const { data, error } = await supabase
+        .from("listings")
+        .select("id,title,price,images,is_ad,is_sold")
+        .eq("seller_id", user.uid)
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (!alive || error || !data) return;
+      setMine(
+        (data as any[])
+          .filter((r) => !r.is_sold && !r.is_ad)
+          .map((r) => ({
+            id: String(r.id),
+            title: String(r.title || ""),
+            price: r.price === null || r.price === undefined ? null : Number(r.price),
+            img: Array.isArray(r.images) && typeof r.images[0] === "string" ? r.images[0] : "",
+          }))
+      );
+    })();
+    return () => { alive = false; };
+  }, [view, user?.uid]);
+
+  const fallback: MyPost[] = useMemo(
+    () =>
+      listings
+        .filter((l) => l.sellerId === user?.uid && !l.isAd)
+        .map((l) => ({
+          id: l.id,
+          title: l.title || "",
+          price: Number((l as any).price) || null,
+          img: (l as any).images?.[0] || (l as any).image || "",
+        })),
+    [listings, user?.uid]
   );
-  const activeId = selectedId && eligible.some((l) => l.id === selectedId) ? selectedId : eligible[0]?.id || "";
+  const eligible = useMemo(() => (mine ?? fallback).filter((p) => !boosted.has(p.id)), [mine, fallback, boosted]);
+  const shownList = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return t ? eligible.filter((p) => p.title.toLowerCase().includes(t)) : eligible;
+  }, [eligible, q]);
+  // ইউজার নিজে না বাছলে কোনো পোস্ট নির্বাচিত থাকবে না
+  const activeId = selectedId && eligible.some((p) => p.id === selectedId) ? selectedId : "";
 
   const watch = async () => {
     setMsg("");
@@ -110,12 +153,13 @@ export default function ServicesPage({
 
   const claim = async (days: 2 | 7) => {
     setMsg("");
-    if (!activeId) { setMsg(bn ? "আগে একটি পোস্ট করুন।" : "Post a listing first."); return; }
+    if (!activeId) { setMsg(bn ? "আগে তালিকা থেকে একটি পোস্ট বাছুন।" : "Pick a listing first."); return; }
     setBusy("claim");
     const r = await callDraw({ action: "reward_claim", days, listingId: activeId });
     if (r.ok) {
       setCount(Number(r.data.remaining) || 0);
       setBoosted((prev) => new Set(prev).add(activeId));
+      setSelectedId("");
       setMsg(bn ? `✅ আপনার পোস্ট এখন ${days === 2 ? "২" : "৭"} দিনের জন্য ফিচার্ড বিজ্ঞাপন!` : `✅ Your listing is featured for ${days} days!`);
     } else {
       setMsg(r.data.error || (bn ? "কিছু ভুল হয়েছে।" : "Something went wrong."));
@@ -126,6 +170,7 @@ export default function ServicesPage({
   const c = count ?? 0;
   const btn = "w-full py-2.5 rounded-xl font-black text-sm cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2";
   const hideBroken = (e: any) => { (e.currentTarget as HTMLImageElement).style.display = "none"; };
+  const fmtPrice = (p: number | null) => (p && p > 0 ? "৳" + p.toLocaleString("en-IN") : (bn ? "মূল্য জানতে যোগাযোগ করুন" : "Contact for price"));
 
   const optionCard = (days: 2 | 7, cost: number) => {
     const enough = c >= cost;
@@ -144,7 +189,7 @@ export default function ServicesPage({
           {busy !== null ? <Loader2 className="w-4 h-4 animate-spin" /> : enough ? <Zap className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
           <span>
             {enough
-              ? (bn ? "বুস্ট নিন" : "Take boost")
+              ? (activeId ? (bn ? "বুস্ট নিন" : "Take boost") : (bn ? "আগে একটি পোস্ট বাছুন" : "Pick a listing first"))
               : adReady
               ? (bn ? "ভিডিও দেখুন (+১)" : "Watch video (+1)")
               : (bn ? "বিজ্ঞাপন লোড হচ্ছে..." : "Loading ad...")}
@@ -220,17 +265,44 @@ export default function ServicesPage({
           ) : (
             <div className="space-y-3">
               {eligible.length > 0 ? (
-                <div className="space-y-1">
-                  <p className="text-[11px] font-black text-slate-500 dark:text-slate-400">{bn ? "কোন পোস্ট বুস্ট করবেন?" : "Which listing?"}</p>
-                  <select
-                    value={activeId}
-                    onChange={(e) => setSelectedId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white"
-                  >
-                    {eligible.map((l) => (
-                      <option key={l.id} value={l.id}>{l.title}</option>
-                    ))}
-                  </select>
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-black text-slate-500 dark:text-slate-400">
+                    {bn ? `কোন পোস্ট বুস্ট করবেন? (${eligible.length}টির মধ্যে একটি বেছে নিন)` : `Which listing? (pick one of ${eligible.length})`}
+                  </p>
+                  {eligible.length > 5 && (
+                    <input
+                      value={q}
+                      onChange={(e) => setQ(e.target.value)}
+                      placeholder={bn ? "নাম লিখে খুঁজুন..." : "Search by name..."}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white"
+                    />
+                  )}
+                  <div className="max-h-72 overflow-y-auto space-y-1.5 pr-0.5">
+                    {shownList.length === 0 ? (
+                      <p className="text-xs font-bold text-slate-500 py-2 text-center">{bn ? "কোনো পোস্ট পাওয়া যায়নি।" : "No match."}</p>
+                    ) : (
+                      shownList.map((p) => {
+                        const sel = p.id === activeId;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => setSelectedId(p.id)}
+                            className={"w-full text-left flex items-center gap-2.5 p-2 rounded-xl border-2 cursor-pointer " + (sel ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900")}
+                          >
+                            <div className="w-12 h-12 rounded-lg bg-slate-200 dark:bg-slate-800 overflow-hidden shrink-0">
+                              {p.img ? <img src={p.img} alt="" className="w-full h-full object-cover block" referrerPolicy="no-referrer" onError={hideBroken} /> : null}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-black text-slate-900 dark:text-white line-clamp-2 leading-snug">{p.title}</p>
+                              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{fmtPrice(p.price)}</p>
+                            </div>
+                            {sel && <Check className="w-5 h-5 text-emerald-600 shrink-0" />}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               ) : (
                 <p className="text-xs font-bold text-slate-500">{bn ? "বুস্ট করার মতো কোনো পোস্ট নেই। আগে একটি পোস্ট করুন।" : "No listing to boost. Post one first."}</p>
