@@ -123,6 +123,63 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ ok: true, days, adExpiresAt, remaining: left });
     }
 
+    // invite boost: 5 distinct installs = 7-day boost (counting in DB, referral_* functions)
+    if (rewardAction === "referral_status") {
+      const { error: codeErr } = await supabase.rpc("referral_get_code", { p_uid: uid });
+      if (codeErr) {
+        console.error("referral_get_code error:", codeErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      const { data: rs, error: rsErr } = await supabase.rpc("referral_status", { p_uid: uid });
+      if (rsErr) {
+        console.error("referral_status error:", rsErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      return res.status(200).json(rs);
+    }
+    if (rewardAction === "referral_claim") {
+      const refDays = 7;
+      const refListingId = req.body.listingId;
+      if (typeof refListingId !== "string" || !UUID_RE.test(refListingId)) {
+        return res.status(400).json({ error: "কোন পোস্টটি বুস্ট করতে চান, সেটি সিলেক্ট করুন।" });
+      }
+      const { data: rl, error: rlErr } = await supabase
+        .from("listings")
+        .select("id, seller_id, is_ad")
+        .eq("id", refListingId)
+        .maybeSingle();
+      if (rlErr) {
+        console.error("referral_claim listing error:", rlErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      if (!rl) return res.status(404).json({ error: "পোস্টটি খুঁজে পাওয়া যায়নি।" });
+      if (rl.seller_id !== uid) return res.status(403).json({ error: "এই পোস্টটি আপনার নয়।" });
+      if (rl.is_ad) return res.status(400).json({ error: "এই পোস্টটি ইতিমধ্যে বিজ্ঞাপন হিসেবে লাইভ আছে।" });
+      const { data: claimId, error: clErr } = await supabase.rpc("referral_claim", {
+        p_uid: uid,
+        p_listing: rl.id,
+        p_days: refDays,
+      });
+      if (clErr) {
+        console.error("referral_claim error:", clErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      if (typeof claimId !== "number" || claimId < 0) {
+        return res.status(400).json({ error: "আপনার এখনো কোনো ইনভাইট বুস্ট পাওনা নেই।" });
+      }
+      const refExpiresAt = new Date(Date.now() + refDays * 24 * 60 * 60 * 1000).toISOString();
+      const { error: rbErr } = await supabase
+        .from("listings")
+        .update({ is_ad: true, ad_tier: "featured", ad_expires_at: refExpiresAt })
+        .eq("id", rl.id);
+      if (rbErr) {
+        console.error("referral_claim boost error:", rbErr.message);
+        await supabase.rpc("referral_refund", { p_claim_id: claimId });
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      return res.status(200).json({ ok: true, days: refDays, adExpiresAt: refExpiresAt });
+    }
+
     const { listingId } = req.body || {};
     if (!listingId || typeof listingId !== "string") {
       return res.status(400).json({ error: "কোন প্রোডাক্টটি বুস্ট করতে চান, সেটি সিলেক্ট করুন।" });

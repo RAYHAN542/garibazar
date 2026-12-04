@@ -138,3 +138,5 @@
 2026-12-04 | claude-chat | সাপোর্ট অংশের নাম সহজ: 'সাহায্য চাই', 'আমাদের জানান', 'আপনার কথা লিখুন', 'পাঠিয়ে দিন', 'আমার বার্তা ও উত্তর', 'অপেক্ষায়' (টিকেট শব্দ বাদ; bn+en) | src/App.tsx
 
 2026-12-05 | claude | রেফারেল ডাটাবেস (referral_claims টেবিল ও referral_* ফাংশন, Supabase) | DB only
+
+2026-12-05 | claude | api/draw.ts-এ referral_status ও referral_claim অ্যাকশন (ইনভাইট বুস্ট) | api/draw.ts
