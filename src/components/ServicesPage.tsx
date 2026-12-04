@@ -155,8 +155,8 @@ export default function ServicesPage({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
-      <div className="sticky top-0 z-20 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md">
+    <div className="fixed inset-0 z-[110] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+      <div className="sticky top-0 z-20 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md" style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}>
         {view === "boost" ? (
           <button type="button" onClick={() => { setMsg(""); setView("list"); }} className="p-1.5 -ml-1 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="back">
             <ArrowLeft className="w-5 h-5" />
