@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { X, Gift, Loader2, PlayCircle, Zap } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { X, Gift, Loader2, PlayCircle, Zap, ArrowLeft, ChevronRight } from "lucide-react";
 import { supabase } from "../supabase";
 import { nativeFetch } from "../utils/nativeFetch";
 import { apiUrl } from "../utils/apiBase";
@@ -8,6 +8,8 @@ import type { PartListing, SupportedLanguage } from "../types";
 
 const COST_2 = 15;
 const COST_7 = 50;
+
+type View = "list" | "boost";
 
 async function callDraw(body: Record<string, unknown>): Promise<{ ok: boolean; data: any }> {
   const { data: { session } } = await supabase.auth.getSession();
@@ -41,6 +43,8 @@ export default function ServicesPage({
 }) {
   const bn = language === "bn";
   const supported = isRewardedSupported();
+  const [view, setView] = useState<View>("list");
+  const viewRef = useRef<View>("list");
   const [count, setCount] = useState<number | null>(null);
   const [adReady, setAdReady] = useState(false);
   const [busy, setBusy] = useState<"watch" | "claim" | null>(null);
@@ -48,28 +52,43 @@ export default function ServicesPage({
   const [selectedId, setSelectedId] = useState("");
   const [boosted, setBoosted] = useState<Set<string>>(new Set());
 
-  // ব্যাক বাটন চাপলে শুধু এই পেজ বন্ধ হবে (অ্যাপ থেকে বের হবে না)।
+  useEffect(() => { viewRef.current = view; }, [view]);
+
+  // ব্যাক বাটন: ফ্রি বুস্ট পেজ থেকে তালিকায়, তালিকা থেকে বন্ধ (অ্যাপ থেকে বের হবে না)।
   useEffect(() => {
     try { window.history.pushState({ gbServices: 1 }, ""); } catch (_) {}
-    const onPop = () => onClose();
+    const onPop = () => {
+      if (viewRef.current === "boost") {
+        setView("list");
+        try { window.history.pushState({ gbServices: 1 }, ""); } catch (_) {}
+      } else {
+        onClose();
+      }
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
-  const closeNow = () => { try { window.history.back(); } catch (_) { onClose(); } };
+  const closeNow = () => {
+    viewRef.current = "list";
+    try { window.history.back(); } catch (_) { onClose(); }
+  };
 
   useEffect(() => {
-    if (!user || !supported) return;
+    if (view !== "boost" || !user || !supported) return;
     let alive = true;
     callDraw({ action: "reward_status" }).then((r) => { if (alive && r.ok) setCount(Number(r.data.count) || 0); });
     preloadRewarded().then((ok) => { if (alive) setAdReady(ok); });
     return () => { alive = false; };
-  }, [user?.uid]);
+  }, [view, user?.uid]);
 
   const eligible = useMemo(
     () => listings.filter((l) => l.sellerId === user?.uid && !l.isAd && !boosted.has(l.id)),
     [listings, user?.uid, boosted]
   );
   const activeId = selectedId && eligible.some((l) => l.id === selectedId) ? selectedId : eligible[0]?.id || "";
+  const activeListing = eligible.find((l) => l.id === activeId) || null;
+  const demoImg = (activeListing as any)?.images?.[0] || (activeListing as any)?.image || "";
+  const demoTitle = activeListing?.title || (bn ? "আপনার গাড়ি বা পার্টসের নাম" : "Your car or part name");
 
   const watch = async () => {
     setMsg("");
@@ -98,7 +117,7 @@ export default function ServicesPage({
     if (r.ok) {
       setCount(Number(r.data.remaining) || 0);
       setBoosted((prev) => new Set(prev).add(activeId));
-      setMsg(bn ? `✅ আপনার পোস্ট এখন ${days} দিনের জন্য ফিচার্ড বিজ্ঞাপন!` : `✅ Your listing is featured for ${days} days!`);
+      setMsg(bn ? `✅ আপনার পোস্ট এখন ${days === 2 ? "২" : "৭"} দিনের জন্য ফিচার্ড বিজ্ঞাপন!` : `✅ Your listing is featured for ${days} days!`);
     } else {
       setMsg(r.data.error || (bn ? "কিছু ভুল হয়েছে।" : "Something went wrong."));
     }
@@ -108,85 +127,122 @@ export default function ServicesPage({
   const c = count ?? 0;
   const btn = "w-full py-2.5 rounded-xl font-black text-sm cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2";
 
+  const optionCard = (days: 2 | 7, cost: number) => {
+    const enough = c >= cost;
+    const shown = Math.min(c, cost);
+    const disabled = busy !== null || (enough ? !activeId : !adReady);
+    return (
+      <div key={days} className="rounded-2xl border border-emerald-500/50 bg-white dark:bg-slate-900 p-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-black text-slate-900 dark:text-white">{bn ? `${days === 2 ? "২" : "৭"} দিনের বুস্ট` : `${days}-day boost`}</span>
+          <span className="text-[11px] font-black text-slate-500 dark:text-slate-400">{count === null ? "..." : shown} / {cost} {bn ? "ভিডিও" : "videos"}</span>
+        </div>
+        <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="h-full bg-emerald-500" style={{ width: Math.min(100, (shown / cost) * 100) + "%" }} />
+        </div>
+        <button type="button" onClick={() => (enough ? claim(days) : watch())} disabled={disabled} className={btn + (enough ? " bg-emerald-600 text-white" : " bg-red-600 text-white")}>
+          {busy !== null ? <Loader2 className="w-4 h-4 animate-spin" /> : enough ? <Zap className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
+          <span>
+            {enough
+              ? (bn ? "বুস্ট নিন" : "Take boost")
+              : adReady
+              ? (bn ? "ভিডিও দেখুন (+১)" : "Watch video (+1)")
+              : (bn ? "বিজ্ঞাপন লোড হচ্ছে..." : "Loading ad...")}
+          </span>
+        </button>
+      </div>
+    );
+  };
+
+
   return (
     <div className="fixed inset-0 z-[110] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md">
-        <Gift className="w-5 h-5 shrink-0" />
-        <h2 className="flex-1 text-base font-black">{bn ? "সার্ভিস" : "Services"}</h2>
+        {view === "boost" ? (
+          <button type="button" onClick={() => { setMsg(""); setView("list"); }} className="p-1.5 -ml-1 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="back">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        ) : (
+          <Gift className="w-5 h-5 shrink-0" />
+        )}
+        <h2 className="flex-1 text-base font-black">{view === "boost" ? (bn ? "ফ্রি বুস্ট" : "Free Boost") : (bn ? "সার্ভিস" : "Services")}</h2>
         <button type="button" onClick={closeNow} className="p-1.5 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="close">
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="p-3 max-w-3xl mx-auto space-y-3">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-3">
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-500" />
-            <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "ফ্রি বুস্ট" : "Free Boost"}</h3>
+      {view === "list" ? (
+        <div className="p-3 max-w-3xl mx-auto space-y-2.5">
+          <button type="button" onClick={() => setView("boost")} className="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-emerald-400 p-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+            <div className="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0"><Zap className="w-6 h-6" /></div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-black text-slate-900 dark:text-white">{bn ? "ফ্রি বুস্ট" : "Free Boost"}</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-snug">{bn ? "ভিডিও দেখে নিজের পোস্ট ২ বা ৭ দিন উপরে রাখুন" : "Watch videos to keep your listing on top for 2 or 7 days"}</p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+          </button>
+        </div>
+      ) : (
+        <div className="p-3 max-w-3xl mx-auto space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-3">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বুস্ট করলে কী হয়?" : "What does a boost do?"}</h3>
+            <div className="rounded-2xl border-2 border-amber-500 bg-white dark:bg-slate-950 overflow-hidden relative max-w-[220px] mx-auto shadow-lg">
+              <span className="absolute top-2 right-2 z-10 text-[10px] font-black bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded">AD</span>
+              <div className="h-28 bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
+                {demoImg ? <img src={demoImg} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <Gift className="w-8 h-8 text-slate-400" />}
+              </div>
+              <div className="p-2">
+                <p className="text-xs font-black text-slate-900 dark:text-white truncate">{demoTitle}</p>
+                <p className="text-[10px] font-bold text-amber-600">⭐ {bn ? "ফিচার্ড বিজ্ঞাপন" : "Featured ad"}</p>
+              </div>
+            </div>
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 leading-relaxed text-center">
+              {bn
+                ? "বুস্ট করলে আপনার পোস্ট এভাবে \"AD\" ব্যাজসহ হোম পেজের একদম উপরে, \"PREMIUM SPONSORED SPOTLIGHTS\"-এ সবার আগে দেখা যাবে। বেশি মানুষ দেখলে বেশি ক্রেতা পাবেন।"
+                : "Your listing shows at the very top of the home page with an \"AD\" badge, seen first by everyone."}
+            </p>
           </div>
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-relaxed">
-            {bn
-              ? `ভিডিও বিজ্ঞাপন দেখে জমান: ${COST_2}টায় ২ দিন, ${COST_7}টায় ৭ দিনের ফ্রি ফিচার্ড বিজ্ঞাপন।`
-              : `Watch video ads: ${COST_2} for 2 days, ${COST_7} for 7 days of free featured ad.`}
-          </p>
+
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "কীভাবে পাবেন?" : "How to get it"}</h3>
+            <ol className="text-xs font-semibold text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+              <li>{bn ? "১. ছোট ভিডিও বিজ্ঞাপন দেখুন। প্রতিটা শেষ পর্যন্ত দেখলে ১টা করে জমা হবে।" : "1. Watch short video ads. Each full view adds 1."}</li>
+              <li>{bn ? `২. ${COST_2}টা জমলে ২ দিনের, ${COST_7}টা জমলে ৭ দিনের বুস্ট নিতে পারবেন।` : `2. ${COST_2} videos = 2 days, ${COST_7} videos = 7 days.`}</li>
+              <li>{bn ? "৩. নিজের পোস্ট বেছে \"বুস্ট নিন\" চাপুন। সাথে সাথে লাইভ।" : "3. Pick your listing and tap \"Take boost\". It goes live immediately."}</li>
+            </ol>
+          </div>
 
           {!supported ? (
-            <p className="text-xs font-bold text-amber-600">{bn ? "এই সুবিধা শুধু অ্যাপে পাওয়া যায়।" : "Available in the app only."}</p>
+            <p className="text-xs font-bold text-amber-600 text-center">{bn ? "ভিডিও দেখার সুবিধা শুধু অ্যাপে পাওয়া যায়।" : "Watching videos is available in the app only."}</p>
           ) : !user ? (
             <button type="button" onClick={onLogin} className={btn + " bg-amber-500 text-slate-950"}>
-              {bn ? "লগইন করুন" : "Log in"}
+              {bn ? "শুরু করতে লগইন করুন" : "Log in to start"}
             </button>
           ) : (
-            <>
-              <div>
-                <div className="flex justify-between text-[11px] font-black text-slate-600 dark:text-slate-300 mb-1">
-                  <span>{bn ? "জমা ভিডিও" : "Videos watched"}</span>
-                  <span>{count === null ? "..." : c} / {COST_7}</span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div className="h-full bg-emerald-500" style={{ width: Math.min(100, (c / COST_7) * 100) + "%" }} />
-                </div>
-              </div>
-
-              <button type="button" onClick={watch} disabled={busy !== null || !adReady || c >= COST_7} className={btn + " bg-red-600 text-white"}>
-                {busy === "watch" ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlayCircle className="w-4 h-4" />}
-                <span>
-                  {c >= COST_7
-                    ? (bn ? "সর্বোচ্চ জমা হয়েছে" : "Maximum reached")
-                    : adReady
-                    ? (bn ? "ভিডিও দেখুন (+১)" : "Watch video (+1)")
-                    : (bn ? "বিজ্ঞাপন লোড হচ্ছে..." : "Loading ad...")}
-                </span>
-              </button>
-
+            <div className="space-y-3">
               {eligible.length > 0 ? (
-                <select
-                  value={activeId}
-                  onChange={(e) => setSelectedId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white"
-                >
-                  {eligible.map((l) => (
-                    <option key={l.id} value={l.id}>{l.title}</option>
-                  ))}
-                </select>
+                <div className="space-y-1">
+                  <p className="text-[11px] font-black text-slate-500 dark:text-slate-400">{bn ? "কোন পোস্ট বুস্ট করবেন?" : "Which listing?"}</p>
+                  <select
+                    value={activeId}
+                    onChange={(e) => setSelectedId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white"
+                  >
+                    {eligible.map((l) => (
+                      <option key={l.id} value={l.id}>{l.title}</option>
+                    ))}
+                  </select>
+                </div>
               ) : (
                 <p className="text-xs font-bold text-slate-500">{bn ? "বুস্ট করার মতো কোনো পোস্ট নেই। আগে একটি পোস্ট করুন।" : "No listing to boost. Post one first."}</p>
               )}
-
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => claim(2)} disabled={busy !== null || c < COST_2 || !activeId} className={btn + " bg-emerald-600 text-white"}>
-                  {bn ? "২ দিনের বুস্ট" : "2-day boost"}
-                </button>
-                <button type="button" onClick={() => claim(7)} disabled={busy !== null || c < COST_7 || !activeId} className={btn + " bg-emerald-700 text-white"}>
-                  {bn ? "৭ দিনের বুস্ট" : "7-day boost"}
-                </button>
-              </div>
-            </>
+              {optionCard(2, COST_2)}
+              {optionCard(7, COST_7)}
+              {msg && <p className="text-xs font-bold text-slate-700 dark:text-slate-200 text-center">{msg}</p>}
+            </div>
           )}
-
-          {msg && <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{msg}</p>}
         </div>
-      </div>
+      )}
     </div>
   );
 }
