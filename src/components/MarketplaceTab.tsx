@@ -1,6 +1,6 @@
 import { supabase } from "../supabase";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { Search, SlidersHorizontal, Bell, Plus, X, ShoppingBag, Loader2, LayoutGrid, Car, Wrench, Bike, Truck, MapPin, Check, Play } from "lucide-react";
+import { Search, SlidersHorizontal, Bell, Plus, X, ShoppingBag, Loader2, LayoutGrid, Car, Wrench, Bike, Truck, MapPin, Check, Play, Gift } from "lucide-react";
 import { ListingCard } from "./ListingCard";
 import { PromotedSlider } from "./PromotedSlider";
 import { PlayStoreStrip, PlayStorePopup } from "./PlayStoreInstall";
@@ -16,6 +16,7 @@ import { mixFeed, trackInterest } from "../utils/feedRanker";
 import { isNativeDevice, checkPushPerm, syncDeviceToken, requestDevicePush, shouldAutoAsk, recordAsked } from "../utils/devicePush";
 import type { PushPerm } from "../utils/devicePush";
 import ShopPage from "./ShopPage";
+import ServicesPage from "./ServicesPage";
 import NotificationsInbox from "./NotificationsInbox";
 import { countUnread } from "../utils/notifSeen";
 
@@ -210,6 +211,7 @@ export default function MarketplaceTab({
 const [isSearchOpen, setIsSearchOpen] = useState(false);
 const [isVideoFeedOpen, setIsVideoFeedOpen] = useState(false);
 const [isShopOpen, setIsShopOpen] = useState(false);
+const [isServicesOpen, setIsServicesOpen] = useState(false);
 const [isInboxOpen, setIsInboxOpen] = useState(false);
 const [notifTick, setNotifTick] = useState(0);
 useEffect(() => {
@@ -635,6 +637,15 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                     <Play className="w-4 h-4 shrink-0 fill-white" />
                     <span className="text-[10px] font-extrabold leading-tight text-center">{language === "bn" ? "গাড়ির ভিডিও দেখুন" : "Watch Videos"}</span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsServicesOpen(true)}
+                    className="flex-1 min-w-0 flex items-center justify-center gap-1 px-1 py-2.5 rounded-2xl border border-emerald-600 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                  >
+                    <Gift className="w-4 h-4 shrink-0" />
+                    <span className="text-[10px] font-extrabold leading-tight text-center">{language === "bn" ? "সার্ভিস" : "Services"}</span>
+                  </button>
                 </div>
 
                 {showFilters && (
@@ -807,6 +818,7 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
 
 {isInboxOpen && <NotificationsInbox language={language} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} notifOff={notifOff} onEnable={() => { if (!isNativeDevice()) setIsInboxOpen(false); openNotifSettings(); }} onClose={() => setIsInboxOpen(false)} onSelect={viewListing} onSell={() => setActiveTab("sell")} />}
 {isShopOpen && <ShopPage language={language} isAdmin={isUserAdmin} fallbackUrl={AFFILIATE_SHOPS[0].url} onClose={() => setIsShopOpen(false)} />}
+{isServicesOpen && <ServicesPage language={language} user={user} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} onLogin={() => { setIsServicesOpen(false); setIsAuthOpen(true); }} onClose={() => setIsServicesOpen(false)} />}
 {isSearchOpen && <SearchPage language={language} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} searchHistory={searchHistory} onSaveHistory={appendSearchHistory} onClose={() => setIsSearchOpen(false)} onSelect={(l) => { viewListing(l); }} />}
 {isVideoFeedOpen && <VideoFeed onPosted={() => setVideoRefresh((n) => n + 1)} onStartChat={onStartChat} isAdmin={isUserAdmin} language={language} videos={feedVideos} currentUser={user} onLoginPrompt={() => setIsAuthOpen(true)} onClose={() => setIsVideoFeedOpen(false)} onSelect={(l) => { setIsVideoFeedOpen(false); viewListing(l); }} />}
                 {isNotifModalOpen && isNativeDevice() && (

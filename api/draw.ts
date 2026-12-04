@@ -20,6 +20,13 @@ const getTodayInDhaka = (): string => {
 const WIN_CHANCE_DENOMINATOR = 10;
 const BOOST_DAYS_OPTIONS = [1, 2];
 
+// 🎬 Rewarded ad বুস্ট: ভিডিও গণনা ও দাবি সার্ভারেই হয়।
+const REWARD_MIN_GAP_SECONDS = 10;
+const REWARD_MAX_COUNT = 50;
+const REWARD_COST_2_DAYS = 15;
+const REWARD_COST_7_DAYS = 50;
+const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
 // Firestore-era auto-generated doc IDs are 20-char base62-ish strings --
 // alphanumeric only. Anything outside that charset is never a real legacy
 // id, so there's no reason to let it anywhere near a PostgREST filter string.
@@ -48,6 +55,72 @@ export default async function handler(req: any, res: any) {
     const uid = await verifySupabaseToken(idToken);
     if (!uid) {
       return res.status(401).json({ error: "যাচাই ব্যর্থ হয়েছে।" });
+    }
+
+    const rewardAction = req.body && typeof req.body.action === "string" ? req.body.action : "";
+    if (rewardAction === "reward_watch") {
+      const { data: w, error: wErr } = await supabase.rpc("reward_watch_inc", {
+        p_uid: uid,
+        p_gap: REWARD_MIN_GAP_SECONDS,
+        p_max: REWARD_MAX_COUNT,
+      });
+      if (wErr) {
+        console.error("reward_watch error:", wErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      return res.status(200).json(w);
+    }
+    if (rewardAction === "reward_status") {
+      const { data: st, error: stErr } = await supabase
+        .from("users")
+        .select("reward_video_count")
+        .eq("uid", uid)
+        .maybeSingle();
+      if (stErr) {
+        console.error("reward_status error:", stErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      return res.status(200).json({ count: Number((st as any)?.reward_video_count) || 0 });
+    }
+    if (rewardAction === "reward_claim") {
+      const days = Number(req.body.days);
+      const cost = days === 7 ? REWARD_COST_7_DAYS : days === 2 ? REWARD_COST_2_DAYS : 0;
+      if (!cost) return res.status(400).json({ error: "ভুল অনুরোধ।" });
+      const rid = req.body.listingId;
+      if (typeof rid !== "string" || !UUID_RE.test(rid)) {
+        return res.status(400).json({ error: "কোন পোস্টটি বুস্ট করতে চান, সেটি সিলেক্ট করুন।" });
+      }
+      const { data: lr, error: lErr } = await supabase
+        .from("listings")
+        .select("id, seller_id, is_ad")
+        .eq("id", rid)
+        .maybeSingle();
+      if (lErr) {
+        console.error("reward_claim listing error:", lErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      if (!lr) return res.status(404).json({ error: "পোস্টটি খুঁজে পাওয়া যায়নি।" });
+      if (lr.seller_id !== uid) return res.status(403).json({ error: "এই পোস্টটি আপনার নয়।" });
+      if (lr.is_ad) return res.status(400).json({ error: "এই পোস্টটি ইতিমধ্যে বিজ্ঞাপন হিসেবে লাইভ আছে।" });
+      const { data: left, error: dErr } = await supabase.rpc("reward_claim_dec", { p_uid: uid, p_cost: cost });
+      if (dErr) {
+        console.error("reward_claim dec error:", dErr.message);
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      if (typeof left !== "number" || left < 0) {
+        return res.status(400).json({ error: "ভিডিও যথেষ্ট দেখা হয়নি।" });
+      }
+      const adExpiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+      const { error: bErr } = await supabase
+        .from("listings")
+        .update({ is_ad: true, ad_tier: "featured", ad_expires_at: adExpiresAt })
+        .eq("id", lr.id);
+      if (bErr) {
+        console.error("reward_claim boost error:", bErr.message);
+        await supabase.rpc("reward_refund", { p_uid: uid, p_cost: cost });
+        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
+      }
+      return res.status(200).json({ ok: true, days, adExpiresAt, remaining: left });
     }
 
     const { listingId } = req.body || {};
