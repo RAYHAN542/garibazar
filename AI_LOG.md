@@ -134,3 +134,4 @@
 2026-12-01 | claude-chat | টেনে রিফ্রেশের ভুল রিলোড ঠিক: ভেতরের তালিকা/মডাল/চ্যাট থেকে টানলে রিলোড নয়, শুধু প্রধান পেজের একদম ওপরে ও বেশি টানলে (THRESHOLD 80) | src/components/PullToRefresh.tsx
 2026-12-01 | claude-chat | স্ক্রল সমস্যা: গ্লোবাল noPullRefresh টাচ-ব্লকার সরানো (রিলোডের আসল ফিক্স PullToRefresh.tsx-এ আছে) | src/main.tsx, src/utils/noPullRefresh.ts
 2026-12-01 | claude-chat | স্ক্রল ফিক্স: গ্লোবাল noPullRefresh টাচ-ব্লকার সম্পূর্ণ সরানো (১ আঙুলে স্ক্রল আটকাত) | src/main.tsx, src/utils/noPullRefresh.ts
+2026-12-01 | claude-chat | স্ক্রল ফিক্স: index.css-এর overscroll-behavior-y নিয়ম সরানো (স্ক্রল আটকানোর সন্দেহ) | src/index.css
