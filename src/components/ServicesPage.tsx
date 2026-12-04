@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { X, Gift, Loader2, PlayCircle, Zap, ArrowLeft, ChevronRight, Check } from "lucide-react";
+import { X, Gift, Loader2, PlayCircle, Zap, ArrowLeft, ChevronRight, Check, UserPlus } from "lucide-react";
 import { supabase } from "../supabase";
 import { nativeFetch } from "../utils/nativeFetch";
 import { apiUrl } from "../utils/apiBase";
 import { isRewardedSupported, preloadRewarded, showRewarded } from "../utils/rewardedAds";
 import type { PartListing, SupportedLanguage } from "../types";
+import InvitePage from "./InvitePage";
 
 const COST_2 = 15;
 const COST_7 = 50;
 // হোম পেজের আসল স্ক্রিনশটের উপরের অর্ধেক (public/boost-sample.jpg)
 const SAMPLE_SRC = "/boost-sample.jpg";
 
-type View = "list" | "boost";
+type View = "list" | "boost" | "invite";
 type MyPost = { id: string; title: string; price: number | null; img: string };
 
 async function callDraw(body: Record<string, unknown>): Promise<{ ok: boolean; data: any }> {
@@ -63,7 +64,7 @@ export default function ServicesPage({
   useEffect(() => {
     try { window.history.pushState({ gbServices: 1 }, ""); } catch (_) {}
     const onPop = () => {
-      if (viewRef.current === "boost") {
+      if (viewRef.current !== "list") {
         setView("list");
         try { window.history.pushState({ gbServices: 1 }, ""); } catch (_) {}
       } else {
@@ -202,14 +203,14 @@ export default function ServicesPage({
   return (
     <div className="fixed inset-0 z-[110] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="sticky top-0 z-20 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md" style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}>
-        {view === "boost" ? (
+        {view !== "list" ? (
           <button type="button" onClick={() => { setMsg(""); setView("list"); }} className="p-1.5 -ml-1 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="back">
             <ArrowLeft className="w-5 h-5" />
           </button>
         ) : (
           <Gift className="w-5 h-5 shrink-0" />
         )}
-        <h2 className="flex-1 text-base font-black">{view === "boost" ? (bn ? "ফ্রি বুস্ট" : "Free Boost") : (bn ? "সার্ভিস" : "Services")}</h2>
+        <h2 className="flex-1 text-base font-black">{view === "boost" ? (bn ? "ফ্রি বুস্ট" : "Free Boost") : view === "invite" ? (bn ? "বন্ধুকে ইনভাইট" : "Invite Friends") : (bn ? "সার্ভিস" : "Services")}</h2>
         <button type="button" onClick={closeNow} className="p-1.5 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="close">
           <X className="w-5 h-5" />
         </button>
@@ -225,7 +226,17 @@ export default function ServicesPage({
             </div>
             <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
           </button>
+          <button type="button" onClick={() => setView("invite")} className="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-emerald-400 p-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+            <div className="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0"><UserPlus className="w-6 h-6" /></div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বন্ধুকে ইনভাইট করুন" : "Invite Friends"}</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-snug">{bn ? "৫ জন বন্ধুকে ইনভাইট করে ৭ দিনের ফ্রি বুস্ট পান" : "Invite 5 friends and get a free 7-day ads boost"}</p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+          </button>
         </div>
+      ) : view === "invite" ? (
+        <InvitePage language={language} user={user} listings={listings} onLogin={onLogin} />
       ) : (
         <div className="p-3 max-w-3xl mx-auto space-y-4">
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-3">

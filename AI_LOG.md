@@ -140,3 +140,5 @@
 2026-12-05 | claude | রেফারেল ডাটাবেস (referral_claims টেবিল ও referral_* ফাংশন, Supabase) | DB only
 
 2026-12-05 | claude | api/draw.ts-এ referral_status ও referral_claim অ্যাকশন (ইনভাইট বুস্ট) | api/draw.ts
+
+2026-12-05 | claude | Services-এ "বন্ধুকে ইনভাইট করুন" বাটন ও নতুন InvitePage (প্রগ্রেস, শেয়ার, ৭ দিনের বুস্ট নেওয়া) | src/components/InvitePage.tsx, src/components/ServicesPage.tsx
