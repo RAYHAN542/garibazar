@@ -185,22 +185,23 @@ export default function ServicesPage({
       ) : (
         <div className="p-3 max-w-3xl mx-auto space-y-4">
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-3">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বুস্ট করলে কী হয়?" : "What does a boost do?"}</h3>
-            <div className="rounded-2xl border-2 border-amber-500 bg-white dark:bg-slate-950 overflow-hidden relative max-w-[220px] mx-auto shadow-lg">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বুস্ট করলে লাভ কী?" : "Why boost?"}</h3>
+            <div className="rounded-2xl border-2 border-amber-500 bg-white dark:bg-slate-950 overflow-hidden relative max-w-[280px] mx-auto shadow-lg">
               <span className="absolute top-2 right-2 z-10 text-[10px] font-black bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded">AD</span>
-              <div className="h-28 bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
-                {demoImg ? <img src={demoImg} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <Gift className="w-8 h-8 text-slate-400" />}
+              <div className="bg-slate-200 dark:bg-slate-800 flex items-center justify-center min-h-[7rem]">
+                {demoImg ? <img src={demoImg} alt="" className="w-full h-auto max-h-72 object-contain block" referrerPolicy="no-referrer" /> : <Gift className="w-8 h-8 text-slate-400" />}
               </div>
               <div className="p-2">
                 <p className="text-xs font-black text-slate-900 dark:text-white truncate">{demoTitle}</p>
                 <p className="text-[10px] font-bold text-amber-600">⭐ {bn ? "ফিচার্ড বিজ্ঞাপন" : "Featured ad"}</p>
               </div>
             </div>
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 leading-relaxed text-center">
-              {bn
-                ? "বুস্ট করলে আপনার পোস্ট এভাবে \"AD\" ব্যাজসহ হোম পেজের একদম উপরে, \"PREMIUM SPONSORED SPOTLIGHTS\"-এ সবার আগে দেখা যাবে। বেশি মানুষ দেখলে বেশি ক্রেতা পাবেন।"
-                : "Your listing shows at the very top of the home page with an \"AD\" badge, seen first by everyone."}
-            </p>
+            <ul className="text-xs font-semibold text-slate-700 dark:text-slate-200 space-y-1.5 leading-relaxed">
+              <li>{bn ? "📌 হোম পেজের একদম উপরে, \"AD\" ব্যাজসহ সবার আগে দেখা যায়।" : "📌 Shown first at the top of the home page with an \"AD\" badge."}</li>
+              <li>{bn ? "👀 সাধারণ পোস্টের চেয়ে কয়েক গুণ বেশি মানুষ দেখে।" : "👀 Seen by several times more people than a normal listing."}</li>
+              <li>{bn ? "📞 বেশি মানুষ দেখলে বেশি কল ও মেসেজ আসে, তাই জলদি বিক্রির সম্ভাবনা বাড়ে।" : "📞 More views mean more calls and messages, so a faster sale is more likely."}</li>
+              <li>{bn ? "🆓 একদম ফ্রি, শুধু ভিডিও বিজ্ঞাপন দেখতে হবে।" : "🆓 Completely free, you just watch video ads."}</li>
+            </ul>
           </div>
 
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
