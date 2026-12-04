@@ -8,8 +8,8 @@ import type { PartListing, SupportedLanguage } from "../types";
 
 const COST_2 = 15;
 const COST_7 = 50;
-const SAMPLE_IMG = "https://img.garibazar.shop/images/595491e1-bca7-4629-a5d0-ebee34cd1194/75b6c534-4c62-4142-9219-f4b68a5d88d3.webp";
-const SAMPLE_TITLE = "Yamaha R15 V3";
+// হোম পেজের আসল স্ক্রিনশটের উপরের অর্ধেক (public/boost-sample.jpg)
+const SAMPLE_SRC = "/boost-sample.jpg";
 
 type View = "list" | "boost";
 
@@ -154,8 +154,6 @@ export default function ServicesPage({
     );
   };
 
-  const adBadge = <span className="absolute top-1.5 right-1.5 z-10 text-[9px] font-black bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded">AD</span>;
-
   return (
     <div className="fixed inset-0 z-[110] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="sticky top-0 z-20 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md">
@@ -188,45 +186,22 @@ export default function ServicesPage({
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-3">
             <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বুস্ট করলে লাভ কী?" : "Why boost?"}</h3>
             <p className="text-xs font-bold text-slate-600 dark:text-slate-300 text-center">
-              {bn ? "হোম পেজে আপনার পোস্ট এভাবে সবার আগে দেখা যাবে 👇" : "Your listing shows first on the home page like this 👇"}
+              {bn ? "বুস্ট করলে আপনার পোস্ট হোম পেজে এই দুই জায়গায় সবার আগে দেখা যাবে 👇" : "A boosted listing shows first in these two places on the home page 👇"}
             </p>
 
-            {/* হোম পেজের অর্ধেকের নমুনা */}
-            <div className="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2.5 overflow-hidden">
-              <div className="h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center px-3 text-[10px] font-bold text-slate-400 mb-2">
-                🔍 {bn ? "গাড়ি ও পার্টস খুঁজুন..." : "Search cars and parts..."}
-              </div>
-              <div className="relative rounded-xl overflow-hidden mb-2.5 bg-slate-200 dark:bg-slate-800">
-                {adBadge}
-                <img src={SAMPLE_IMG} alt="" className="w-full h-32 object-cover block" referrerPolicy="no-referrer" onError={hideBroken} />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2">
-                  <p className="text-xs font-black text-white">{SAMPLE_TITLE}</p>
-                </div>
-              </div>
-              <p className="text-[10px] font-black tracking-widest text-amber-600 mb-1.5">PREMIUM SPONSORED SPOTLIGHTS</p>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="relative rounded-xl border-2 border-amber-500 overflow-hidden bg-white dark:bg-slate-900 ring-4 ring-emerald-400/60">
-                  {adBadge}
-                  <div className="h-24 bg-slate-200 dark:bg-slate-800">
-                    <img src={SAMPLE_IMG} alt="" className="w-full h-24 object-cover block" referrerPolicy="no-referrer" onError={hideBroken} />
-                  </div>
-                  <div className="p-1.5">
-                    <p className="text-[11px] font-black text-slate-900 dark:text-white truncate">{SAMPLE_TITLE}</p>
-                    <p className="text-[9px] font-bold text-emerald-600">{bn ? "আপনার পোস্ট এখানে" : "Your listing here"}</p>
-                  </div>
-                </div>
-                <div className="relative rounded-xl border-2 border-amber-500/40 overflow-hidden bg-white dark:bg-slate-900 opacity-60">
-                  {adBadge}
-                  <div className="h-24 bg-slate-200 dark:bg-slate-800" />
-                  <div className="p-1.5 space-y-1">
-                    <div className="h-2 rounded bg-slate-200 dark:bg-slate-700 w-3/4" />
-                    <div className="h-2 rounded bg-slate-200 dark:bg-slate-700 w-1/2" />
-                  </div>
-                </div>
-              </div>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-slate-50 dark:from-slate-950 to-transparent" />
+            {/* হোম পেজের আসল ছবি (উপরের অর্ধেক) + সবুজ দাগে বুস্ট করা জায়গা */}
+            <div className="relative rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 min-h-[12rem]">
+              <img src={SAMPLE_SRC} alt="" className="w-full h-auto block" onError={hideBroken} />
+              <div className="pointer-events-none absolute left-[2%] right-[2%] top-[28.2%] h-[29.8%] rounded-2xl border-[3px] border-emerald-400" />
+              <span className="pointer-events-none absolute left-[5%] top-[28.2%] -translate-y-1/2 text-[10px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full shadow">
+                {bn ? "১. ব্যানারে ঘুরে ঘুরে দেখা যায়" : "1. Rotates in the banner"}
+              </span>
+              <div className="pointer-events-none absolute left-[1%] right-[1%] top-[62%] bottom-[0.5%] rounded-2xl border-[3px] border-emerald-400" />
+              <span className="pointer-events-none absolute left-[5%] top-[62%] -translate-y-1/2 text-[10px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full shadow">
+                {bn ? "২. \"AD\" কার্ডে সবার আগে" : "2. First in the \"AD\" cards"}
+              </span>
             </div>
-            <p className="text-[10px] font-bold text-slate-400 text-center">{bn ? "(এটা নমুনা)" : "(sample)"}</p>
+            <p className="text-[10px] font-bold text-slate-400 text-center">{bn ? "(এটা নমুনা, এখানকার পোস্ট অন্য সেলারদের)" : "(sample, these listings belong to other sellers)"}</p>
 
             <ul className="text-xs font-semibold text-slate-700 dark:text-slate-200 space-y-1.5 leading-relaxed">
               <li>{bn ? "📌 হোম পেজের একদম উপরে, \"AD\" ব্যাজসহ সবার আগে দেখা যায়।" : "📌 Shown first at the top of the home page with an \"AD\" badge."}</li>
