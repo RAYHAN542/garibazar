@@ -8,6 +8,8 @@ import type { PartListing, SupportedLanguage } from "../types";
 
 const COST_2 = 15;
 const COST_7 = 50;
+const SAMPLE_IMG = "https://img.garibazar.shop/images/595491e1-bca7-4629-a5d0-ebee34cd1194/75b6c534-4c62-4142-9219-f4b68a5d88d3.webp";
+const SAMPLE_TITLE = "Yamaha R15 V3";
 
 type View = "list" | "boost";
 
@@ -86,9 +88,6 @@ export default function ServicesPage({
     [listings, user?.uid, boosted]
   );
   const activeId = selectedId && eligible.some((l) => l.id === selectedId) ? selectedId : eligible[0]?.id || "";
-  const activeListing = eligible.find((l) => l.id === activeId) || null;
-  const demoImg = (activeListing as any)?.images?.[0] || (activeListing as any)?.image || "";
-  const demoTitle = activeListing?.title || (bn ? "আপনার গাড়ি বা পার্টসের নাম" : "Your car or part name");
 
   const watch = async () => {
     setMsg("");
@@ -126,6 +125,7 @@ export default function ServicesPage({
 
   const c = count ?? 0;
   const btn = "w-full py-2.5 rounded-xl font-black text-sm cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2";
+  const hideBroken = (e: any) => { (e.currentTarget as HTMLImageElement).style.display = "none"; };
 
   const optionCard = (days: 2 | 7, cost: number) => {
     const enough = c >= cost;
@@ -154,10 +154,11 @@ export default function ServicesPage({
     );
   };
 
+  const adBadge = <span className="absolute top-1.5 right-1.5 z-10 text-[9px] font-black bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded">AD</span>;
 
   return (
     <div className="fixed inset-0 z-[110] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
-      <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md">
+      <div className="sticky top-0 z-20 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md">
         {view === "boost" ? (
           <button type="button" onClick={() => { setMsg(""); setView("list"); }} className="p-1.5 -ml-1 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="back">
             <ArrowLeft className="w-5 h-5" />
@@ -186,31 +187,53 @@ export default function ServicesPage({
         <div className="p-3 max-w-3xl mx-auto space-y-4">
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-3">
             <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বুস্ট করলে লাভ কী?" : "Why boost?"}</h3>
-            <div className="rounded-2xl border-2 border-amber-500 bg-white dark:bg-slate-950 overflow-hidden relative max-w-[280px] mx-auto shadow-lg">
-              <span className="absolute top-2 right-2 z-10 text-[10px] font-black bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded">AD</span>
-              <div className="bg-slate-200 dark:bg-slate-800 flex items-center justify-center min-h-[7rem]">
-                {demoImg ? <img src={demoImg} alt="" className="w-full h-auto max-h-72 object-contain block" referrerPolicy="no-referrer" /> : <Gift className="w-8 h-8 text-slate-400" />}
+            <p className="text-xs font-bold text-slate-600 dark:text-slate-300 text-center">
+              {bn ? "হোম পেজে আপনার পোস্ট এভাবে সবার আগে দেখা যাবে 👇" : "Your listing shows first on the home page like this 👇"}
+            </p>
+
+            {/* হোম পেজের অর্ধেকের নমুনা */}
+            <div className="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2.5 overflow-hidden">
+              <div className="h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center px-3 text-[10px] font-bold text-slate-400 mb-2">
+                🔍 {bn ? "গাড়ি ও পার্টস খুঁজুন..." : "Search cars and parts..."}
               </div>
-              <div className="p-2">
-                <p className="text-xs font-black text-slate-900 dark:text-white truncate">{demoTitle}</p>
-                <p className="text-[10px] font-bold text-amber-600">⭐ {bn ? "ফিচার্ড বিজ্ঞাপন" : "Featured ad"}</p>
+              <div className="relative rounded-xl overflow-hidden mb-2.5 bg-slate-200 dark:bg-slate-800">
+                {adBadge}
+                <img src={SAMPLE_IMG} alt="" className="w-full h-32 object-cover block" referrerPolicy="no-referrer" onError={hideBroken} />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2">
+                  <p className="text-xs font-black text-white">{SAMPLE_TITLE}</p>
+                </div>
               </div>
+              <p className="text-[10px] font-black tracking-widest text-amber-600 mb-1.5">PREMIUM SPONSORED SPOTLIGHTS</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="relative rounded-xl border-2 border-amber-500 overflow-hidden bg-white dark:bg-slate-900 ring-4 ring-emerald-400/60">
+                  {adBadge}
+                  <div className="h-24 bg-slate-200 dark:bg-slate-800">
+                    <img src={SAMPLE_IMG} alt="" className="w-full h-24 object-cover block" referrerPolicy="no-referrer" onError={hideBroken} />
+                  </div>
+                  <div className="p-1.5">
+                    <p className="text-[11px] font-black text-slate-900 dark:text-white truncate">{SAMPLE_TITLE}</p>
+                    <p className="text-[9px] font-bold text-emerald-600">{bn ? "আপনার পোস্ট এখানে" : "Your listing here"}</p>
+                  </div>
+                </div>
+                <div className="relative rounded-xl border-2 border-amber-500/40 overflow-hidden bg-white dark:bg-slate-900 opacity-60">
+                  {adBadge}
+                  <div className="h-24 bg-slate-200 dark:bg-slate-800" />
+                  <div className="p-1.5 space-y-1">
+                    <div className="h-2 rounded bg-slate-200 dark:bg-slate-700 w-3/4" />
+                    <div className="h-2 rounded bg-slate-200 dark:bg-slate-700 w-1/2" />
+                  </div>
+                </div>
+              </div>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-slate-50 dark:from-slate-950 to-transparent" />
             </div>
+            <p className="text-[10px] font-bold text-slate-400 text-center">{bn ? "(এটা নমুনা)" : "(sample)"}</p>
+
             <ul className="text-xs font-semibold text-slate-700 dark:text-slate-200 space-y-1.5 leading-relaxed">
               <li>{bn ? "📌 হোম পেজের একদম উপরে, \"AD\" ব্যাজসহ সবার আগে দেখা যায়।" : "📌 Shown first at the top of the home page with an \"AD\" badge."}</li>
               <li>{bn ? "👀 সাধারণ পোস্টের চেয়ে কয়েক গুণ বেশি মানুষ দেখে।" : "👀 Seen by several times more people than a normal listing."}</li>
               <li>{bn ? "📞 বেশি মানুষ দেখলে বেশি কল ও মেসেজ আসে, তাই জলদি বিক্রির সম্ভাবনা বাড়ে।" : "📞 More views mean more calls and messages, so a faster sale is more likely."}</li>
               <li>{bn ? "🆓 একদম ফ্রি, শুধু ভিডিও বিজ্ঞাপন দেখতে হবে।" : "🆓 Completely free, you just watch video ads."}</li>
             </ul>
-          </div>
-
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "কীভাবে পাবেন?" : "How to get it"}</h3>
-            <ol className="text-xs font-semibold text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
-              <li>{bn ? "১. ছোট ভিডিও বিজ্ঞাপন দেখুন। প্রতিটা শেষ পর্যন্ত দেখলে ১টা করে জমা হবে।" : "1. Watch short video ads. Each full view adds 1."}</li>
-              <li>{bn ? `২. ${COST_2}টা জমলে ২ দিনের, ${COST_7}টা জমলে ৭ দিনের বুস্ট নিতে পারবেন।` : `2. ${COST_2} videos = 2 days, ${COST_7} videos = 7 days.`}</li>
-              <li>{bn ? "৩. নিজের পোস্ট বেছে \"বুস্ট নিন\" চাপুন। সাথে সাথে লাইভ।" : "3. Pick your listing and tap \"Take boost\". It goes live immediately."}</li>
-            </ol>
           </div>
 
           {!supported ? (
@@ -242,6 +265,15 @@ export default function ServicesPage({
               {msg && <p className="text-xs font-bold text-slate-700 dark:text-slate-200 text-center">{msg}</p>}
             </div>
           )}
+
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "কীভাবে পাবেন?" : "How to get it"}</h3>
+            <ol className="text-xs font-semibold text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+              <li>{bn ? "১. ছোট ভিডিও বিজ্ঞাপন দেখুন। প্রতিটা শেষ পর্যন্ত দেখলে ১টা করে জমা হবে।" : "1. Watch short video ads. Each full view adds 1."}</li>
+              <li>{bn ? `২. ${COST_2}টা জমলে ২ দিনের, ${COST_7}টা জমলে ৭ দিনের বুস্ট নিতে পারবেন।` : `2. ${COST_2} videos = 2 days, ${COST_7} videos = 7 days.`}</li>
+              <li>{bn ? "৩. নিজের পোস্ট বেছে \"বুস্ট নিন\" চাপুন। সাথে সাথে লাইভ।" : "3. Pick your listing and tap \"Take boost\". It goes live immediately."}</li>
+            </ol>
+          </div>
         </div>
       )}
     </div>
