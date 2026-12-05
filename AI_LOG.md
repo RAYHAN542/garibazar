@@ -154,3 +154,5 @@
 2026-12-05 | claude | Services-এ "আমার দোকান" কার্ড এখন আগে নিজের দোকান পেজ খোলে, পেজে শেয়ার বাটন; ব্যাক ঠিক করা | src/components/SellerPage.tsx, src/components/ServicesPage.tsx
 
 2026-12-05 | claude | নিজের দোকান পেজে "সবাইকে জানান" শেয়ার কার্ড; অ্যাপের ভেতরে ইনস্টল বাটন লুকানো | src/components/SellerPage.tsx
+
+2026-12-05 | claude | দোকান শেয়ার লিংক /s/আইডি: ফেসবুক/WhatsApp প্রিভিউ (নাম, পোস্ট সংখ্যা, প্রথম ছবি); শেয়ার বাটন নতুন লিংক দেয় | api/_lib/seller.ts, api/share-listing.ts, vercel.json, src/components/SellerPage.tsx

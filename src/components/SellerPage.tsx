@@ -93,7 +93,7 @@ export default function SellerPage() {
   }, []);
 
   const shareThis = async () => {
-    const url = "https://garibazar.shop/?seller=" + encodeURIComponent(sellerId);
+    const url = "https://garibazar.shop/s/" + encodeURIComponent(sellerId);
     const text = (name ? name + " - " : "") + "গাড়ি বাজারে সব গাড়ি ও পার্টস দেখুন:";
     try {
       if (canShare()) {
