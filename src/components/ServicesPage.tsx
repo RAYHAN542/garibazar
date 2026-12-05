@@ -6,7 +6,6 @@ import { apiUrl } from "../utils/apiBase";
 import { isRewardedSupported, preloadRewarded, showRewarded } from "../utils/rewardedAds";
 import type { PartListing, SupportedLanguage } from "../types";
 import InvitePage from "./InvitePage";
-import { canShare, shareLink } from "../utils/shareLink";
 
 const COST_2 = 15;
 const COST_7 = 50;
@@ -65,6 +64,7 @@ export default function ServicesPage({
   useEffect(() => {
     try { window.history.pushState({ gbServices: 1 }, ""); } catch (_) {}
     const onPop = () => {
+      if ((window as any).__gbSellerOpen) return;
       if (viewRef.current !== "list") {
         setView("list");
         try { window.history.pushState({ gbServices: 1 }, ""); } catch (_) {}
@@ -75,17 +75,9 @@ export default function ServicesPage({
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
-  const shareShop = async () => {
+  const openShop = () => {
     if (!user?.uid) { onLogin(); return; }
-    const url = "https://garibazar.shop/?seller=" + encodeURIComponent(user.uid);
-    const text = bn ? "আমার সব গাড়ি ও পার্টস গাড়ি বাজারে দেখুন:" : "See all my cars and parts on Gari Bazar:";
-    try {
-      if (canShare()) {
-        await shareLink({ title: "গাড়ি বাজার", text, url });
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(text + " " + url);
-      }
-    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("gari:open-seller", { detail: user.uid }));
   };
   const closeNow = () => {
     viewRef.current = "list";
@@ -254,11 +246,11 @@ export default function ServicesPage({
             </div>
             <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
           </button>
-          <button type="button" onClick={shareShop} className="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-emerald-400 p-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+          <button type="button" onClick={openShop} className="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-emerald-400 p-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
             <div className="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0"><Store className="w-6 h-6" /></div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-black text-slate-900 dark:text-white">{bn ? "আমার দোকানের লিংক শেয়ার করুন" : "Share my shop link"}</p>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-snug">{bn ? "আপনার সব পোস্ট একটা লিংকে, ফেসবুক ও WhatsApp-এ পাঠান" : "All your listings in one link for Facebook and WhatsApp"}</p>
+              <p className="text-sm font-black text-slate-900 dark:text-white">{bn ? "আমার দোকান" : "My Shop"}</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-snug">{bn ? "আপনার সব পোস্ট একসাথে দেখুন, লিংক শেয়ার করুন" : "See all your listings and share your shop link"}</p>
             </div>
             <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
           </button>

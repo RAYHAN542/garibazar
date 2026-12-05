@@ -150,3 +150,5 @@
 2026-12-05 | claude | বিক্রেতার নিজের পেজ: ?seller=আইডি লিংকে ওই বিক্রেতার সব সক্রিয় পোস্ট (SellerPage) | src/components/SellerPage.tsx, src/main.tsx
 
 2026-12-05 | claude | Services-এ "আমার দোকানের লিংক শেয়ার করুন" কার্ড (?seller=uid শেয়ার) | src/components/ServicesPage.tsx
+
+2026-12-05 | claude | Services-এ "আমার দোকান" কার্ড এখন আগে নিজের দোকান পেজ খোলে, পেজে শেয়ার বাটন; ব্যাক ঠিক করা | src/components/SellerPage.tsx, src/components/ServicesPage.tsx

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { X, MapPin, Star, Download } from "lucide-react";
+import { X, MapPin, Star, Download, Share2 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "../supabase";
+import { canShare, shareLink } from "../utils/shareLink";
 
 type Row = { id: string; title: string; price: number | null; img: string; location: string };
 
@@ -25,19 +26,22 @@ export default function SellerPage() {
     try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
   };
   const close = () => {
-    setSellerId("");
-    clearParam();
+    try { window.history.back(); } catch (_) { setSellerId(""); clearParam(); }
   };
 
   useEffect(() => {
     if (!sellerId) return;
     try { window.history.pushState({ gbSeller: 1 }, ""); } catch (_) {}
+    (window as any).__gbSellerOpen = true;
     const onPop = () => {
       setSellerId("");
       clearParam();
     };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      (window as any).__gbSellerOpen = false;
+    };
   }, [sellerId]);
 
   useEffect(() => {
@@ -78,6 +82,27 @@ export default function SellerPage() {
     return () => { alive = false; };
   }, [sellerId]);
 
+  useEffect(() => {
+    const h = (e: any) => {
+      const id = String(e?.detail || "");
+      if (id) setSellerId(id);
+    };
+    window.addEventListener("gari:open-seller", h);
+    return () => window.removeEventListener("gari:open-seller", h);
+  }, []);
+
+  const shareThis = async () => {
+    const url = "https://garibazar.shop/?seller=" + encodeURIComponent(sellerId);
+    const text = (name ? name + " - " : "") + "গাড়ি বাজারে সব গাড়ি ও পার্টস দেখুন:";
+    try {
+      if (canShare()) {
+        await shareLink({ title: "গাড়ি বাজার", text, url });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text + " " + url);
+      }
+    } catch (_) {}
+  };
+
   const openListing = (id: string) => {
     window.location.href = "/?listing=" + encodeURIComponent(id);
   };
@@ -88,7 +113,7 @@ export default function SellerPage() {
   const isNative = Capacitor.isNativePlatform();
 
   return (
-    <div className="fixed inset-0 z-[105] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+    <div className="fixed inset-0 z-[120] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md" style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}>
         <div className="flex-1 min-w-0">
           <h2 className="text-base font-black truncate">{name || "বিক্রেতার পেজ"}</h2>
@@ -102,6 +127,10 @@ export default function SellerPage() {
             ) : null}
           </p>
         </div>
+        <button type="button" onClick={shareThis} className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs font-black cursor-pointer" aria-label="share">
+          <Share2 className="w-4 h-4" />
+          <span>শেয়ার</span>
+        </button>
         <button type="button" onClick={close} className="p-1.5 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="close">
           <X className="w-5 h-5" />
         </button>
