@@ -148,3 +148,5 @@
 2026-12-05 | claude | ইনভাইট পেজে "বুস্ট করলে লাভ কী?" কার্ড ও হোম পেজের নমুনা ছবি | src/components/InvitePage.tsx
 
 2026-12-05 | claude | বিক্রেতার নিজের পেজ: ?seller=আইডি লিংকে ওই বিক্রেতার সব সক্রিয় পোস্ট (SellerPage) | src/components/SellerPage.tsx, src/main.tsx
+
+2026-12-05 | claude | Services-এ "আমার দোকানের লিংক শেয়ার করুন" কার্ড (?seller=uid শেয়ার) | src/components/ServicesPage.tsx
