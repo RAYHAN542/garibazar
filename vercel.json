@@ -5,6 +5,7 @@
   "rewrites": [
     { "source": "/l/:id", "destination": "/api/share-listing?id=:id" },
     { "source": "/s/:id", "destination": "/api/share-listing?seller=:id" },
+    { "source": "/s/:id/collage.jpg", "destination": "/api/share-listing?mode=collage&seller=:id" },
     { "source": "/browse", "destination": "/api/share-listing?mode=browse" },
     { "source": "/sitemap.xml", "destination": "/api/share-listing?mode=sitemap" },
     { "source": "/ads.txt", "destination": "/ads.txt" },

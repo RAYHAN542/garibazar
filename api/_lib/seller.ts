@@ -64,6 +64,8 @@ export async function sellerShareHandler(req: any, res: any, sellerId: string) {
             .map((r) => (Array.isArray(r.images) ? r.images[0] : ""))
             .find((s) => typeof s === "string" && /^https?:\/\//.test(s));
           if (firstImg) image = firstImg;
+          const imgCount = live.filter((r) => Array.isArray(r.images) && typeof r.images[0] === "string" && /^https?:\/\//.test(r.images[0])).length;
+          if (imgCount >= 2) image = `${SITE_URL}/s/${encodeURIComponent(sellerId)}/collage.jpg`;
           const items = live
             .slice(0, 12)
             .map((r) => {
@@ -109,4 +111,108 @@ ${bodyHtml || `<h1>${esc(title)}</h1><p>${esc(description)}</p>`}
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=300");
   res.status(200).send(html);
+}
+
+// দোকানের কোলাজ ছবি: /s/:id/collage.jpg (vercel.json rewrite -> api/share-listing?mode=collage&seller=:id)
+export async function sellerCollageHandler(req: any, res: any) {
+  const sellerId = (req.query?.seller || "").toString();
+  if (!SAFE_ID.test(sellerId)) {
+    res.writeHead(302, { Location: DEFAULT_IMAGE });
+    return res.end();
+  }
+
+  const urls: string[] = [];
+  try {
+    const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (supabaseUrl && key) {
+      const supabase = createClient(supabaseUrl, key, { auth: { autoRefreshToken: false, persistSession: false } });
+      const { data } = await supabase
+        .from("listings")
+        .select("images, is_sold, expires_at")
+        .eq("seller_id", sellerId)
+        .eq("is_deleted", false)
+        .order("created_at", { ascending: false })
+        .limit(40);
+      const now = Date.now();
+      for (const r of (data || []) as any[]) {
+        if (r.is_sold || (r.expires_at && new Date(r.expires_at).getTime() <= now)) continue;
+        const u = Array.isArray(r.images) ? r.images[0] : "";
+        if (typeof u === "string" && /^https?:\/\//.test(u) && !urls.includes(u)) urls.push(u);
+        if (urls.length >= 4) break;
+      }
+    }
+  } catch (err) {
+    console.error("share-collage lookup failed:", err);
+  }
+
+  const fallback = () => {
+    res.writeHead(302, { Location: urls[0] || DEFAULT_IMAGE });
+    return res.end();
+  };
+  if (urls.length < 2) return fallback();
+
+  const fetchBuf = async (u: string): Promise<Buffer | null> => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    try {
+      const r = await fetch(u, { signal: ctrl.signal });
+      if (!r.ok) return null;
+      return Buffer.from(await r.arrayBuffer());
+    } catch (_) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  try {
+    // @ts-ignore - sharp শুধু Vercel-এ ইনস্টল হয় (package.json)
+    const mod: any = await import("sharp");
+    const sharp = mod.default || mod;
+    const W = 1200;
+    const H = 630;
+    const G = 4;
+
+    const fetched = (await Promise.all(urls.map(fetchBuf))).filter((b): b is Buffer => !!b);
+    if (fetched.length < 2) return fallback();
+
+    const n = Math.min(fetched.length, 4);
+    const rects =
+      n === 2
+        ? [[0, 0, 600, 630], [600, 0, 600, 630]]
+        : n === 3
+          ? [[0, 0, 600, 630], [600, 0, 600, 315], [600, 315, 600, 315]]
+          : [[0, 0, 600, 315], [600, 0, 600, 315], [0, 315, 600, 315], [600, 315, 600, 315]];
+
+    const layers: any[] = [];
+    for (let i = 0; i < n; i++) {
+      const [l, t, w, h] = rects[i];
+      const tile = await sharp(fetched[i])
+        .rotate()
+        .resize(w - G, h - G, { fit: "cover", position: "centre" })
+        .toBuffer();
+      layers.push({ input: tile, left: l + G / 2, top: t + G / 2 });
+    }
+
+    const logoBuf = await fetchBuf(`${SITE_URL}/icon-192.png`);
+    if (logoBuf) {
+      try {
+        const logo = await sharp(logoBuf).resize(104, 104).toBuffer();
+        layers.push({ input: logo, left: W - 104 - 18, top: H - 104 - 18 });
+      } catch (_) {}
+    }
+
+    const out = await sharp({ create: { width: W, height: H, channels: 3, background: "#0f172a" } })
+      .composite(layers)
+      .jpeg({ quality: 82 })
+      .toBuffer();
+
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400");
+    res.status(200).send(out);
+  } catch (err) {
+    console.error("share-collage failed:", err);
+    return fallback();
+  }
 }

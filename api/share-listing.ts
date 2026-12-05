@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { browseHandler } from "./_lib/browse.js";
 import { sitemapHandler } from "./_lib/sitemap.js";
-import { sellerShareHandler } from "./_lib/seller.js";
+import { sellerShareHandler, sellerCollageHandler } from "./_lib/seller.js";
 
 // 🔧 (2026-09-26) Migrated primary lookup off Firestore -- listings have
 // lived in Supabase since the migration (see src/utils/listingsApi.ts).
@@ -86,6 +86,7 @@ export default async function handler(req: any, res: any) {
   // project stays within Vercel's 12-function limit.
   if (req.query?.mode === "browse") return browseHandler(req, res);
   if (req.query?.mode === "sitemap") return sitemapHandler(req, res);
+  if (req.query?.mode === "collage") return sellerCollageHandler(req, res);
   const sellerParam = (req.query?.seller || "").toString();
   if (sellerParam) return sellerShareHandler(req, res, sellerParam);
   const id = (req.query?.id || "").toString();
