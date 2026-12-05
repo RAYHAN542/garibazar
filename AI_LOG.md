@@ -158,3 +158,5 @@
 2026-12-05 | claude | দোকান শেয়ার লিংক /s/আইডি: ফেসবুক/WhatsApp প্রিভিউ (নাম, পোস্ট সংখ্যা, প্রথম ছবি); শেয়ার বাটন নতুন লিংক দেয় | api/_lib/seller.ts, api/share-listing.ts, vercel.json, src/components/SellerPage.tsx
 
 2026-12-05 | claude | দোকান পেজে হলুদ ইনস্টল বাটনের বদলে অ্যাপ-কার্ড (PlayStoreStrip, আসল লোগো), ক্লিক গণনায় seller_page মাধ্যম (DB ফাংশনসহ) | src/components/PlayStoreInstall.tsx, src/components/SellerPage.tsx
+
+2026-12-05 | claude | দোকান শেয়ার টাইটেল ও পেজে আসল সক্রিয় পোস্টের সংখ্যা; পেজে সর্বোচ্চ ৩০০টি পোস্ট | api/_lib/seller.ts, src/components/SellerPage.tsx

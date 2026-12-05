@@ -23,6 +23,7 @@ export default function SellerPage() {
   const [rating, setRating] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [own, setOwn] = useState(false);
+  const [total, setTotal] = useState<number | null>(null);
 
   const clearParam = () => {
     try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
@@ -58,7 +59,7 @@ export default function SellerPage() {
         .eq("seller_id", sellerId)
         .eq("is_deleted", false)
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(300);
       if (!alive) return;
       if (error || !data) {
         setFailed(true);
@@ -105,6 +106,24 @@ export default function SellerPage() {
     } catch (_) {}
   };
 
+  useEffect(() => {
+    if (!sellerId) return;
+    let alive = true;
+    setTotal(null);
+    (async () => {
+      const { data } = await supabase
+        .from("listings")
+        .select("is_sold,expires_at")
+        .eq("seller_id", sellerId)
+        .eq("is_deleted", false)
+        .limit(2000);
+      if (!alive || !data) return;
+      const now = Date.now();
+      setTotal((data as any[]).filter((r) => !r.is_sold && (!r.expires_at || new Date(r.expires_at).getTime() > now)).length);
+    })();
+    return () => { alive = false; };
+  }, [sellerId]);
+
   const openListing = (id: string) => {
     window.location.href = "/?listing=" + encodeURIComponent(id);
   };
@@ -126,7 +145,7 @@ export default function SellerPage() {
         <div className="flex-1 min-w-0">
           <h2 className="text-base font-black truncate">{name || "বিক্রেতার পেজ"}</h2>
           <p className="text-[11px] font-bold text-emerald-100 flex items-center gap-2">
-            {rows ? <span>{rows.length}টি বিজ্ঞাপন</span> : <span>লোড হচ্ছে...</span>}
+            {rows ? <span>{total ?? rows.length}টি বিজ্ঞাপন</span> : <span>লোড হচ্ছে...</span>}
             {rating ? (
               <span className="inline-flex items-center gap-0.5">
                 <Star className="w-3 h-3 fill-current" />

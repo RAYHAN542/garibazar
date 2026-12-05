@@ -44,9 +44,21 @@ export async function sellerShareHandler(req: any, res: any, sellerId: string) {
         const rows = data as any[];
         const now = Date.now();
         const live = rows.filter((r) => !r.is_sold && (!r.expires_at || new Date(r.expires_at).getTime() > now));
+        let total = live.length;
+        try {
+          const { data: allRows } = await supabase
+            .from("listings")
+            .select("is_sold, expires_at")
+            .eq("seller_id", sellerId)
+            .eq("is_deleted", false)
+            .limit(2000);
+          if (allRows) {
+            total = (allRows as any[]).filter((r) => !r.is_sold && (!r.expires_at || new Date(r.expires_at).getTime() > now)).length;
+          }
+        } catch (_) {}
         if (live.length) {
           const shopName = String(live[0].seller_name || rows[0].seller_name || "").trim() || "বিক্রেতা";
-          title = `${shopName}-এর দোকান: ${live.length}টি গাড়ি ও পার্টস | গাড়ি বাজার`;
+          title = `${shopName}-এর দোকান: ${total}টি গাড়ি ও পার্টস | গাড়ি বাজার`;
           description = `${shopName}-এর সব গাড়ি, বাইক ও পার্টস এক জায়গায় দেখুন এবং সরাসরি যোগাযোগ করুন।`;
           const firstImg = live
             .map((r) => (Array.isArray(r.images) ? r.images[0] : ""))
@@ -59,7 +71,7 @@ export async function sellerShareHandler(req: any, res: any, sellerId: string) {
               return `<li><a href="${SITE_URL}/l/${esc(String(r.id))}">${esc(String(r.title || ""))}</a> - ${esc(price)}${r.location ? " | " + esc(String(r.location)) : ""}</li>`;
             })
             .join("\n");
-          bodyHtml = `<h1>${esc(shopName)}</h1>\n<p>${live.length}টি সক্রিয় বিজ্ঞাপন</p>\n<ul>\n${items}\n</ul>`;
+          bodyHtml = `<h1>${esc(shopName)}</h1>\n<p>${total}টি সক্রিয় বিজ্ঞাপন</p>\n<ul>\n${items}\n</ul>`;
         }
       }
     }
