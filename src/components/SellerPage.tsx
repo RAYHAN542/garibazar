@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { X, MapPin, Star, Download, Share2 } from "lucide-react";
+import { X, MapPin, Star, Share2 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "../supabase";
 import { canShare, shareLink } from "../utils/shareLink";
+import { PlayStoreStrip } from "./PlayStoreInstall";
 
 type Row = { id: string; title: string; price: number | null; img: string; location: string };
 
@@ -161,12 +162,7 @@ export default function SellerPage() {
             </button>
           </div>
         )}
-        {!inApp && (
-          <a href="/download" className="flex items-center gap-2 rounded-2xl bg-amber-500 text-slate-950 px-3 py-2.5 text-sm font-black">
-            <Download className="w-4 h-4 shrink-0" />
-            <span>গাড়ি বাজার অ্যাপ ইনস্টল করুন, আরও সহজে দেখুন</span>
-          </a>
-        )}
+        {!inApp && <PlayStoreStrip language="bn" medium="seller_page" />}
         {rows === null ? (
           <p className="text-xs font-bold text-slate-500 text-center py-10">লোড হচ্ছে...</p>
         ) : rows.length === 0 ? (

@@ -17,7 +17,7 @@ function PlayMark({ size = 12 }: { size?: number }) {
   );
 }
 
-export function PlayStoreStrip({ language }: { language: string }) {
+export function PlayStoreStrip({ language, medium = "banner_strip" }: { language: string; medium?: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     setShow(isAndroidWeb());
@@ -26,7 +26,7 @@ export function PlayStoreStrip({ language }: { language: string }) {
   const bn = language === "bn";
   return (
     <a
-      href={playStoreUrl("banner_strip")}
+      href={playStoreUrl(medium)}
       className="mt-3 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm active:scale-[0.98] dark:border-slate-800 dark:bg-slate-900"
     >
       <img src="/icon-192.png" alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm" />
