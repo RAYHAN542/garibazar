@@ -150,6 +150,30 @@ export default function InvitePage({
 
   return (
     <div className="p-3 max-w-3xl mx-auto space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-3">
+        <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বুস্ট করলে লাভ কী?" : "Why boost?"}</h3>
+        <p className="text-xs font-bold text-slate-600 dark:text-slate-300 text-center">
+          {bn ? "বুস্ট করলে আপনার পোস্ট হোম পেজে এই দুই জায়গায় সবার আগে দেখা যাবে 👇" : "A boosted listing shows first in these two places on the home page 👇"}
+        </p>
+        <div className="relative rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 min-h-[12rem]">
+          <img src="/boost-sample.jpg" alt="" className="w-full h-auto block" onError={hideBroken} />
+          <div className="pointer-events-none absolute left-[2%] right-[2%] top-[28.2%] h-[29.8%] rounded-2xl border-[3px] border-emerald-400" />
+          <span className="pointer-events-none absolute left-[5%] top-[28.2%] -translate-y-1/2 text-[10px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full shadow">
+            {bn ? "১. ব্যানারে ঘুরে ঘুরে দেখা যায়" : "1. Rotates in the banner"}
+          </span>
+          <div className="pointer-events-none absolute left-[1%] right-[1%] top-[62%] bottom-[0.5%] rounded-2xl border-[3px] border-emerald-400" />
+          <span className="pointer-events-none absolute left-[5%] top-[62%] -translate-y-1/2 text-[10px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full shadow">
+            {bn ? "২. \"AD\" কার্ডে সবার আগে" : "2. First in the \"AD\" cards"}
+          </span>
+        </div>
+        <p className="text-[10px] font-bold text-slate-400 text-center">{bn ? "(এটা নমুনা, এখানকার পোস্ট অন্য সেলারদের)" : "(sample, these listings belong to other sellers)"}</p>
+        <ul className="text-xs font-semibold text-slate-700 dark:text-slate-200 space-y-1.5 leading-relaxed">
+          <li>{bn ? "📌 হোম পেজের একদম উপরে, \"AD\" ব্যাজসহ সবার আগে দেখা যায়।" : "📌 Shown first at the top of the home page with an \"AD\" badge."}</li>
+          <li>{bn ? "👀 সাধারণ পোস্টের চেয়ে কয়েক গুণ বেশি মানুষ দেখে।" : "👀 Seen by several times more people than a normal listing."}</li>
+          <li>{bn ? "📞 বেশি মানুষ দেখলে বেশি কল ও মেসেজ আসে, তাই জলদি বিক্রির সম্ভাবনা বাড়ে।" : "📞 More views mean more calls and messages, so a faster sale is more likely."}</li>
+          <li>{bn ? "🆓 একদম ফ্রি, শুধু ৫ জন বন্ধুকে অ্যাপে আনুন।" : "🆓 Completely free, just bring 5 friends to the app."}</li>
+        </ul>
+      </div>
       <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 p-4 space-y-2">
         <h3 className="text-sm font-black text-slate-900 dark:text-white">{bn ? "বন্ধুকে ইনভাইট করে ফ্রি বুস্ট পান" : "Invite friends, get a free boost"}</h3>
         <ol className="text-xs font-semibold text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
