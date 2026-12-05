@@ -21,6 +21,7 @@ export default function SellerPage() {
   const [name, setName] = useState("");
   const [rating, setRating] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const [own, setOwn] = useState(false);
 
   const clearParam = () => {
     try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
@@ -85,7 +86,7 @@ export default function SellerPage() {
   useEffect(() => {
     const h = (e: any) => {
       const id = String(e?.detail || "");
-      if (id) setSellerId(id);
+      if (id) { setOwn(true); setSellerId(id); }
     };
     window.addEventListener("gari:open-seller", h);
     return () => window.removeEventListener("gari:open-seller", h);
@@ -110,7 +111,13 @@ export default function SellerPage() {
   const fmtPrice = (p: number | null) => (p && p > 0 ? "৳" + p.toLocaleString("en-IN") : "মূল্য জানতে যোগাযোগ করুন");
 
   if (!sellerId) return null;
-  const isNative = Capacitor.isNativePlatform();
+  const inApp = (() => {
+    try {
+      return Capacitor.isNativePlatform() || window.matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
+    } catch (_) {
+      return false;
+    }
+  })();
 
   return (
     <div className="fixed inset-0 z-[120] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
@@ -137,7 +144,24 @@ export default function SellerPage() {
       </div>
 
       <div className="p-3 max-w-3xl mx-auto space-y-3">
-        {!isNative && (
+        {own && (
+          <div className="rounded-2xl border border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 p-3 space-y-2">
+            <p className="text-sm font-black text-emerald-700 dark:text-emerald-300">📣 আপনার দোকান সবাইকে জানান!</p>
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">
+              এই লিংকে আপনার সব গাড়ি ও পার্টস একসাথে দেখা যায়। ফেসবুক, ইনস্টাগ্রাম আর WhatsApp-এ লিংকটা ছড়িয়ে দিন। যত বেশি মানুষ দেখবে, তত বেশি কল আসবে, আর জলদি বিক্রি হবে।
+            </p>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-black">
+              <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white">Facebook</span>
+              <span className="px-2 py-0.5 rounded-full bg-pink-600 text-white">Instagram</span>
+              <span className="px-2 py-0.5 rounded-full bg-green-600 text-white">WhatsApp</span>
+            </div>
+            <button type="button" onClick={shareThis} className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <Share2 className="w-4 h-4" />
+              <span>এখনই শেয়ার করুন</span>
+            </button>
+          </div>
+        )}
+        {!inApp && (
           <a href="/download" className="flex items-center gap-2 rounded-2xl bg-amber-500 text-slate-950 px-3 py-2.5 text-sm font-black">
             <Download className="w-4 h-4 shrink-0" />
             <span>গাড়ি বাজার অ্যাপ ইনস্টল করুন, আরও সহজে দেখুন</span>

@@ -152,3 +152,5 @@
 2026-12-05 | claude | Services-এ "আমার দোকানের লিংক শেয়ার করুন" কার্ড (?seller=uid শেয়ার) | src/components/ServicesPage.tsx
 
 2026-12-05 | claude | Services-এ "আমার দোকান" কার্ড এখন আগে নিজের দোকান পেজ খোলে, পেজে শেয়ার বাটন; ব্যাক ঠিক করা | src/components/SellerPage.tsx, src/components/ServicesPage.tsx
+
+2026-12-05 | claude | নিজের দোকান পেজে "সবাইকে জানান" শেয়ার কার্ড; অ্যাপের ভেতরে ইনস্টল বাটন লুকানো | src/components/SellerPage.tsx
