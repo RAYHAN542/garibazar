@@ -146,3 +146,5 @@
 2026-12-05 | claude | Free Boost বাটনে দিন লেখা (২/৭ দিনের বুস্ট নিন) ও ১৫-৪৯ ভিডিওর মাঝে সতর্কবার্তা | src/components/ServicesPage.tsx
 
 2026-12-05 | claude | ইনভাইট পেজে "বুস্ট করলে লাভ কী?" কার্ড ও হোম পেজের নমুনা ছবি | src/components/InvitePage.tsx
+
+2026-12-05 | claude | বিক্রেতার নিজের পেজ: ?seller=আইডি লিংকে ওই বিক্রেতার সব সক্রিয় পোস্ট (SellerPage) | src/components/SellerPage.tsx, src/main.tsx

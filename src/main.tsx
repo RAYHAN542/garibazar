@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import PlayUpdatePrompt from "./components/PlayUpdatePrompt.tsx";
+import SellerPage from "./components/SellerPage.tsx";
 import { logger } from "./utils/logger";
 import "./index.css";
 
@@ -101,6 +102,7 @@ createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <App />
       <PlayUpdatePrompt />
+      <SellerPage />
     </ErrorBoundary>
   </StrictMode>
 );

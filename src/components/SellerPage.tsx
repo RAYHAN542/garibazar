@@ -1,0 +1,152 @@
+import { useEffect, useState } from "react";
+import { X, MapPin, Star, Download } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
+import { supabase } from "../supabase";
+
+type Row = { id: string; title: string; price: number | null; img: string; location: string };
+
+const getSellerId = (): string => {
+  try {
+    return new URLSearchParams(window.location.search).get("seller") || "";
+  } catch (_) {
+    return "";
+  }
+};
+
+// বিক্রেতার নিজের পেজ: garibazar.shop/?seller=আইডি লিংকে ওই বিক্রেতার সব সক্রিয় পোস্ট দেখায়।
+export default function SellerPage() {
+  const [sellerId, setSellerId] = useState<string>(() => getSellerId());
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [name, setName] = useState("");
+  const [rating, setRating] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const clearParam = () => {
+    try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
+  };
+  const close = () => {
+    setSellerId("");
+    clearParam();
+  };
+
+  useEffect(() => {
+    if (!sellerId) return;
+    try { window.history.pushState({ gbSeller: 1 }, ""); } catch (_) {}
+    const onPop = () => {
+      setSellerId("");
+      clearParam();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [sellerId]);
+
+  useEffect(() => {
+    if (!sellerId) return;
+    let alive = true;
+    setRows(null);
+    setFailed(false);
+    (async () => {
+      const { data, error } = await supabase
+        .from("listings")
+        .select("id,title,price,images,location,seller_name,seller_rating,is_sold,is_deleted,expires_at,created_at")
+        .eq("seller_id", sellerId)
+        .eq("is_deleted", false)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (!alive) return;
+      if (error || !data) {
+        setFailed(true);
+        setRows([]);
+        return;
+      }
+      const all = data as any[];
+      const now = Date.now();
+      const live = all.filter((r) => !r.is_sold && (!r.expires_at || new Date(r.expires_at).getTime() > now));
+      setName(String(live[0]?.seller_name || all[0]?.seller_name || ""));
+      const rt = Number(all[0]?.seller_rating);
+      setRating(Number.isFinite(rt) && rt > 0 ? rt : null);
+      setRows(
+        live.map((r) => ({
+          id: String(r.id),
+          title: String(r.title || ""),
+          price: r.price === null || r.price === undefined ? null : Number(r.price),
+          img: Array.isArray(r.images) && typeof r.images[0] === "string" ? r.images[0] : "",
+          location: String(r.location || ""),
+        }))
+      );
+    })();
+    return () => { alive = false; };
+  }, [sellerId]);
+
+  const openListing = (id: string) => {
+    window.location.href = "/?listing=" + encodeURIComponent(id);
+  };
+  const hideBroken = (e: any) => { (e.currentTarget as HTMLImageElement).style.display = "none"; };
+  const fmtPrice = (p: number | null) => (p && p > 0 ? "৳" + p.toLocaleString("en-IN") : "মূল্য জানতে যোগাযোগ করুন");
+
+  if (!sellerId) return null;
+  const isNative = Capacitor.isNativePlatform();
+
+  return (
+    <div className="fixed inset-0 z-[105] bg-slate-50 dark:bg-slate-950 overflow-y-auto" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+      <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-3 bg-emerald-600 text-white shadow-md" style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}>
+        <div className="flex-1 min-w-0">
+          <h2 className="text-base font-black truncate">{name || "বিক্রেতার পেজ"}</h2>
+          <p className="text-[11px] font-bold text-emerald-100 flex items-center gap-2">
+            {rows ? <span>{rows.length}টি বিজ্ঞাপন</span> : <span>লোড হচ্ছে...</span>}
+            {rating ? (
+              <span className="inline-flex items-center gap-0.5">
+                <Star className="w-3 h-3 fill-current" />
+                {rating.toFixed(1)}
+              </span>
+            ) : null}
+          </p>
+        </div>
+        <button type="button" onClick={close} className="p-1.5 rounded-full hover:bg-emerald-700 cursor-pointer" aria-label="close">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="p-3 max-w-3xl mx-auto space-y-3">
+        {!isNative && (
+          <a href="/download" className="flex items-center gap-2 rounded-2xl bg-amber-500 text-slate-950 px-3 py-2.5 text-sm font-black">
+            <Download className="w-4 h-4 shrink-0" />
+            <span>গাড়ি বাজার অ্যাপ ইনস্টল করুন, আরও সহজে দেখুন</span>
+          </a>
+        )}
+        {rows === null ? (
+          <p className="text-xs font-bold text-slate-500 text-center py-10">লোড হচ্ছে...</p>
+        ) : rows.length === 0 ? (
+          <p className="text-xs font-bold text-slate-500 text-center py-10">
+            {failed ? "তথ্য আনা যায়নি। পরে আবার চেষ্টা করুন।" : "এই বিক্রেতার এখন কোনো সক্রিয় বিজ্ঞাপন নেই।"}
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5">
+            {rows.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => openListing(r.id)}
+                className="text-left rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer active:scale-[0.98] transition"
+              >
+                <div className="aspect-[4/3] bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  {r.img ? <img src={r.img} alt="" className="w-full h-full object-cover block" referrerPolicy="no-referrer" loading="lazy" onError={hideBroken} /> : null}
+                </div>
+                <div className="p-2 space-y-0.5">
+                  <p className="text-xs font-black text-slate-900 dark:text-white line-clamp-2 leading-snug">{r.title}</p>
+                  <p className="text-[12px] font-black text-emerald-600">{fmtPrice(r.price)}</p>
+                  {r.location ? (
+                    <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-0.5 truncate">
+                      <MapPin className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{r.location}</span>
+                    </p>
+                  ) : null}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
