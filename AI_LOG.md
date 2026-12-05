@@ -144,3 +144,5 @@
 2026-12-05 | claude | Services-এ "বন্ধুকে ইনভাইট করুন" বাটন ও নতুন InvitePage (প্রগ্রেস, শেয়ার, ৭ দিনের বুস্ট নেওয়া) | src/components/InvitePage.tsx, src/components/ServicesPage.tsx
 
 2026-12-05 | claude | Free Boost বাটনে দিন লেখা (২/৭ দিনের বুস্ট নিন) ও ১৫-৪৯ ভিডিওর মাঝে সতর্কবার্তা | src/components/ServicesPage.tsx
+
+2026-12-05 | claude | ইনভাইট পেজে "বুস্ট করলে লাভ কী?" কার্ড ও হোম পেজের নমুনা ছবি | src/components/InvitePage.tsx
