@@ -186,11 +186,18 @@ export default function ServicesPage({
         <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
           <div className="h-full bg-emerald-500" style={{ width: Math.min(100, (shown / cost) * 100) + "%" }} />
         </div>
+        {days === 2 && enough && c < COST_7 && (
+          <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400 leading-snug">
+            {bn
+              ? `এখন নিলে ২ দিনের বুস্ট পাবেন এবং ${COST_2}টা ভিডিও খরচ হবে। ৭ দিনের বুস্ট চাইলে নিচের ৭ দিনের কার্ডে আরও দেখতে থাকুন (${c}/${COST_7})।`
+              : `Taking it now gives a 2-day boost and uses ${COST_2} videos. For 7 days, keep watching in the 7-day card below (${c}/${COST_7}).`}
+          </p>
+        )}
         <button type="button" onClick={() => (enough ? claim(days) : watch())} disabled={disabled} className={btn + (enough ? " bg-emerald-600 text-white" : " bg-red-600 text-white")}>
           {busy !== null ? <Loader2 className="w-4 h-4 animate-spin" /> : enough ? <Zap className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
           <span>
             {enough
-              ? (activeId ? (bn ? "বুস্ট নিন" : "Take boost") : (bn ? "আগে একটি পোস্ট বাছুন" : "Pick a listing first"))
+              ? (activeId ? (bn ? (days === 2 ? "২ দিনের বুস্ট নিন" : "৭ দিনের বুস্ট নিন") : ("Take " + days + "-day boost")) : (bn ? "আগে একটি পোস্ট বাছুন" : "Pick a listing first"))
               : adReady
               ? (bn ? "ভিডিও দেখুন (+১)" : "Watch video (+1)")
               : (bn ? "বিজ্ঞাপন লোড হচ্ছে..." : "Loading ad...")}
