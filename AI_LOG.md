@@ -169,3 +169,5 @@
 2026-12-05 | claude | কোলাজে আসল লোগো (logo-white.jpg, গোল) ও স্মার্ট ক্রপ | api/_lib/seller.ts
 
 2026-12-06 | claude | দোকান পেজ এখন /s/আইডি ঠিকানাও চেনে (sw.js ধীর নেটওয়ার্কে খোলস দেখালেও দোকান খোলে) | src/components/SellerPage.tsx
+
+2026-12-06 | claude | sw.js: /s/ /l/ /api/ সোজা নেটওয়ার্কে (পুরোনো খোলস দেখানো বন্ধ), ক্যাশ v6 | public/sw.js

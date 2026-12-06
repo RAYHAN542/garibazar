@@ -1,6 +1,6 @@
 // Bumping this forces every existing user's browser to drop the old cache
 // (which was serving stale index.html / old JS bundles after new deploys).
-const CACHE_NAME = 'gari-bazar-v5';
+const CACHE_NAME = 'gari-bazar-v6';
 const NAV_TIMEOUT_MS = 1500;
 const ASSETS_TO_CACHE = [
   '/',
@@ -47,6 +47,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
     return;
   }
+
+  // Share links (/s/ shop, /l/ listing) and API calls always go straight to the network,
+  // so the server redirect is never replaced by an old cached app shell.
+  const reqPath = new URL(event.request.url).pathname;
+  if (reqPath.startsWith('/s/') || reqPath.startsWith('/l/') || reqPath.startsWith('/api/')) return;
 
   const isNavigation = event.request.mode === 'navigate' ||
     event.request.headers.get('accept')?.includes('text/html');
