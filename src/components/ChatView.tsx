@@ -144,12 +144,17 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
   };
   useEffect(() => { if (initialListingToChat) setGroupOpen(false); }, [initialListingToChat]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const chatChannelRef = useRef<any>(null);
   const deleteMyMessage = async (msg: ChatMessage) => {
     if (!/^[0-9a-f]{8}-/i.test(String(msg.id))) return;
     if (!window.confirm(language === "bn" ? "মেসেজটি সবার জন্য মুছে ফেলবেন?" : "Delete this message for everyone?")) return;
     setMessages((prev) => prev.filter((m) => m.id !== msg.id));
     const { error } = await supabase.rpc("delete_chat_message", { p_message_id: msg.id });
-    if (error) console.warn("delete message failed:", error.message);
+    if (error) {
+      console.warn("delete message failed:", error.message);
+    } else {
+      try { chatChannelRef.current?.send({ type: "broadcast", event: "msg_deleted", payload: { id: msg.id } }); } catch (_) {}
+    }
   };
   const [newMessage, setNewMessage] = useState("");
   const [sendCooldownNotice, setSendCooldownNotice] = useState(false);
@@ -502,6 +507,10 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
     let msgPoll: ReturnType<typeof setInterval> | null = null;
     const channel = supabase
       .channel(`chat-messages-${activeThread.id}`)
+      .on("broadcast", { event: "msg_deleted" }, (p: any) => {
+        const did = p?.payload?.id;
+        if (did) setMessages((prev) => prev.filter((m) => m.id !== did));
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "chat_messages", filter: `chat_id=eq.${activeThread.id}` }, fetchMessages)
       .subscribe((status) => {
         // Live connection failed (e.g. mobile-network DNS) -- poll instead.
@@ -510,9 +519,11 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
       });
 
 
+    chatChannelRef.current = channel;
     return () => {
       active = false;
       if (msgPoll) clearInterval(msgPoll);
+      chatChannelRef.current = null;
       supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
