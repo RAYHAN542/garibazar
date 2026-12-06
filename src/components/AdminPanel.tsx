@@ -206,6 +206,10 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
   // আলাদা ভিজিটর (IP ধরে): আজ/গতকাল (দিন ধরে), ৭ ও ৩০ দিন (পুরো সময়ে আলাদা)
   const [uniqueVisitors, setUniqueVisitors] = useState<{ daily: Record<string, number>; d7: number; d30: number }>({ daily: {}, d7: 0, d30: 0 });
 
+  // দেশ অনুযায়ী ভিজিটর (আলাদা ডিভাইস): আজ / ৭ / ৩০ দিন
+  const [countryStats, setCountryStats] = useState<Record<string, any>>({});
+  const [countryPeriod, setCountryPeriod] = useState<"today" | "d7" | "d30">("today");
+
   // Support tickets states
   const [ticketsList, setTicketsList] = useState<any[]>([]);
   const [loadingTickets, setLoadingTickets] = useState(true);
@@ -385,6 +389,15 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
         });
       } catch (uvCatch) {
         console.error("Could not fetch unique visitors:", uvCatch);
+      }
+
+      // দেশ অনুযায়ী ভিজিটর -- আলাদা try, ব্যর্থ হলেও ওপরের সংখ্যা ঠিক থাকে।
+      try {
+        const { data: cs, error: csErr } = await supabase.rpc("get_country_stats");
+        if (csErr) throw csErr;
+        setCountryStats((cs as any) || {});
+      } catch (csCatch) {
+        console.error("Could not fetch country stats:", csCatch);
       }
     } catch (err) {
       console.error("Could not fetch analytics summary:", err);
@@ -1331,6 +1344,71 @@ export function AdminPanel({ language, currentUser, listings: listingsProp, isUs
                     </div>
                   )}
                 </div>
+
+                {(() => {
+                  const cs: any = (countryStats as any)[countryPeriod];
+                  const total = cs ? Number(cs.devices) || 0 : 0;
+                  const bdN = cs ? Number(cs.bd) || 0 : 0;
+                  const unk = cs ? Number(cs.unknown) || 0 : 0;
+                  const abroad = Math.max(0, total - bdN - unk);
+                  const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
+                  const rows: any[] = cs && Array.isArray(cs.rows) ? cs.rows.filter((r: any) => r.country !== "Unknown" && r.country !== "Bangladesh").slice(0, 12) : [];
+                  const maxD = Math.max(1, ...rows.map((r: any) => Number(r.devices) || 0));
+                  const countryBn: Record<string, string> = { "Saudi Arabia": "সৌদি আরব", "United Arab Emirates": "সংযুক্ত আরব আমিরাত", "Malaysia": "মালয়েশিয়া", "Singapore": "সিঙ্গাপুর", "Qatar": "কাতার", "Kuwait": "কুয়েত", "Oman": "ওমান", "India": "ভারত", "Italy": "ইতালি", "United Kingdom": "যুক্তরাজ্য", "United States": "যুক্তরাষ্ট্র", "Maldives": "মালদ্বীপ", "Japan": "জাপান" };
+                  return (
+                    <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <p className="text-xs font-black text-slate-700 dark:text-slate-200">{bn ? "দেশ অনুযায়ী ভিজিটর (আলাদা ডিভাইস)" : "Visitors by country (unique devices)"}</p>
+                        <div className="flex gap-1">
+                          {([["today", bn ? "আজ" : "Today"], ["d7", bn ? "৭ দিন" : "7d"], ["d30", bn ? "৩০ দিন" : "30d"]] as const).map(([k, l]) => (
+                            <button key={k} onClick={() => setCountryPeriod(k)} className={"px-2.5 py-1 rounded-full text-[10px] font-black cursor-pointer " + (countryPeriod === k ? "bg-amber-500 text-slate-950" : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300")}>{l}</button>
+                          ))}
+                        </div>
+                      </div>
+                      {!cs ? (
+                        <p className="text-xs text-slate-400 font-semibold">{bn ? "এখনো কোনো ডেটা নেই" : "No data yet"}</p>
+                      ) : (
+                        <>
+                          <div className="grid grid-cols-3 gap-2 mb-3 text-center">
+                            <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-950">
+                              <p className="text-[9px] font-bold text-slate-400 uppercase">{bn ? "মোট" : "Total"}</p>
+                              <p className="text-lg font-black text-slate-850 dark:text-white">{total.toLocaleString()}</p>
+                            </div>
+                            <div className="p-2 rounded-xl bg-emerald-500/10">
+                              <p className="text-[9px] font-bold text-emerald-600 uppercase">{bn ? "বাংলাদেশ" : "Bangladesh"}</p>
+                              <p className="text-lg font-black text-emerald-600">{bdN.toLocaleString()}</p>
+                              <p className="text-[9px] font-bold text-emerald-600">{pct(bdN)}%</p>
+                            </div>
+                            <div className="p-2 rounded-xl bg-blue-500/10">
+                              <p className="text-[9px] font-bold text-blue-500 uppercase">{bn ? "বিদেশ" : "Abroad"}</p>
+                              <p className="text-lg font-black text-blue-500">{abroad.toLocaleString()}</p>
+                              <p className="text-[9px] font-bold text-blue-500">{pct(abroad)}%</p>
+                            </div>
+                          </div>
+                          {rows.length === 0 ? (
+                            <p className="text-xs text-slate-400 font-semibold">{bn ? "বিদেশের কোনো ভিজিটর নেই" : "No visitors from abroad"}</p>
+                          ) : (
+                            <div className="space-y-2.5">
+                              {rows.map((r: any) => (
+                                <div key={r.country}>
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">{bn ? (countryBn[r.country] || r.country) : r.country}</span>
+                                    <span className="text-sm font-black text-slate-850 dark:text-white">{Number(r.devices).toLocaleString()}</span>
+                                  </div>
+                                  <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-1 overflow-hidden">
+                                    <div className="h-full rounded-full bg-blue-500" style={{ width: Math.round(((Number(r.devices) || 0) / maxD) * 100) + "%" }} />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          {unk > 0 && <p className="text-[9px] text-slate-400 mt-2">{(bn ? "দেশ জানা যায়নি: " : "Unknown country: ") + unk.toLocaleString()}</p>}
+                          <p className="text-[9px] text-slate-400 mt-2">{bn ? "দেশ আইপি ঠিকানা থেকে ধরা হয়, VPN ব্যবহার করলে ভুল দেশ আসতে পারে।" : "Country comes from the IP address; VPN users may show a wrong country."}</p>
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <p className="text-[9px] text-slate-400">{bn ? "দিন গণনা UTC অনুযায়ী (বাংলাদেশ সময় সকাল ৬টায় নতুন দিন শুরু)" : "Days are counted in UTC"}</p>
               </>
