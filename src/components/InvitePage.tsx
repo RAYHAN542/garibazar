@@ -62,9 +62,9 @@ export default function InvitePage({
   }, [user?.uid]);
 
   const canClaim = !!invite && invite.available > 0;
-  // পাওনা বুস্ট থাকলেই কেবল নিজের পোস্টের তালিকা আনা হয়
+  // নিজের পোস্টের তালিকা সবসময় আনা হয়, যাতে ৫ জন পূর্ণ হওয়ার আগেই ইউজার তালিকাটা দেখতে পায়
   useEffect(() => {
-    if (!canClaim || !user?.uid) return;
+    if (!user?.uid) return;
     let alive = true;
     (async () => {
       const { data, error } = await supabase
@@ -86,7 +86,7 @@ export default function InvitePage({
       );
     })();
     return () => { alive = false; };
-  }, [canClaim, user?.uid]);
+  }, [user?.uid]);
 
   const fallback: MyPost[] = useMemo(
     () =>
@@ -128,6 +128,7 @@ export default function InvitePage({
 
   const claimInvite = async () => {
     setMsg("");
+    if (!canClaim) return;
     if (!activeId) { setMsg(bn ? "আগে তালিকা থেকে একটি পোস্ট বাছুন।" : "Pick a listing first."); return; }
     setBusy(true);
     const r = await callDraw({ action: "referral_claim", listingId: activeId });
@@ -210,53 +211,61 @@ export default function InvitePage({
             </button>
           </div>
 
-          {canClaim && (
-            <div className="space-y-1.5">
-              <p className="text-xs font-black text-emerald-600">
-                {bn ? `🎉 আপনার ${invite!.available}টি ৭ দিনের বুস্ট পাওনা আছে। কোন পোস্ট বুস্ট করবেন?` : `🎉 You have ${invite!.available} boost(s) to use. Pick a listing:`}
-              </p>
-              {eligible.length > 5 && (
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder={bn ? "নাম লিখে খুঁজুন..." : "Search by name..."}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white"
-                />
+          <div className="space-y-1.5">
+            <p className={"text-xs font-black " + (canClaim ? "text-emerald-600" : "text-slate-600 dark:text-slate-300")}>
+              {canClaim
+                ? (bn ? `🎉 আপনার ${invite!.available}টি ৭ দিনের বুস্ট পাওনা আছে। কোন পোস্ট বুস্ট করবেন?` : `🎉 You have ${invite!.available} boost(s) to use. Pick a listing:`)
+                : (bn
+                    ? `কোন পোস্ট বুস্ট করবেন? ৫ জন পূর্ণ হলে এই তালিকা থেকে একটি বেছে নিতে পারবেন (আরও ${invite ? invite.toNext : per} জন বাকি)।`
+                    : `Which listing? At ${per} friends you can pick one from this list (${invite ? invite.toNext : per} to go).`)}
+            </p>
+            {eligible.length > 5 && (
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={bn ? "নাম লিখে খুঁজুন..." : "Search by name..."}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white"
+              />
+            )}
+            <div className="max-h-72 overflow-y-auto space-y-1.5 pr-0.5">
+              {eligible.length === 0 ? (
+                <p className="text-xs font-bold text-slate-500 py-2 text-center">{bn ? "বুস্ট করার মতো কোনো পোস্ট নেই। আগে একটি পোস্ট করুন।" : "No listing to boost. Post one first."}</p>
+              ) : shownList.length === 0 ? (
+                <p className="text-xs font-bold text-slate-500 py-2 text-center">{bn ? "কোনো পোস্ট পাওয়া যায়নি।" : "No match."}</p>
+              ) : (
+                shownList.map((p) => {
+                  const sel = p.id === activeId;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setSelectedId(p.id)}
+                      className={"w-full text-left flex items-center gap-2.5 p-2 rounded-xl border-2 cursor-pointer " + (sel ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900")}
+                    >
+                      <div className="w-12 h-12 rounded-lg bg-slate-200 dark:bg-slate-800 overflow-hidden shrink-0">
+                        {p.img ? <img src={p.img} alt="" className="w-full h-full object-cover block" referrerPolicy="no-referrer" onError={hideBroken} /> : null}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black text-slate-900 dark:text-white line-clamp-2 leading-snug">{p.title}</p>
+                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{fmtPrice(p.price)}</p>
+                      </div>
+                      {sel && <Check className="w-5 h-5 text-emerald-600 shrink-0" />}
+                    </button>
+                  );
+                })
               )}
-              <div className="max-h-72 overflow-y-auto space-y-1.5 pr-0.5">
-                {eligible.length === 0 ? (
-                  <p className="text-xs font-bold text-slate-500 py-2 text-center">{bn ? "বুস্ট করার মতো কোনো পোস্ট নেই। আগে একটি পোস্ট করুন।" : "No listing to boost. Post one first."}</p>
-                ) : shownList.length === 0 ? (
-                  <p className="text-xs font-bold text-slate-500 py-2 text-center">{bn ? "কোনো পোস্ট পাওয়া যায়নি।" : "No match."}</p>
-                ) : (
-                  shownList.map((p) => {
-                    const sel = p.id === activeId;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => setSelectedId(p.id)}
-                        className={"w-full text-left flex items-center gap-2.5 p-2 rounded-xl border-2 cursor-pointer " + (sel ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900")}
-                      >
-                        <div className="w-12 h-12 rounded-lg bg-slate-200 dark:bg-slate-800 overflow-hidden shrink-0">
-                          {p.img ? <img src={p.img} alt="" className="w-full h-full object-cover block" referrerPolicy="no-referrer" onError={hideBroken} /> : null}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-black text-slate-900 dark:text-white line-clamp-2 leading-snug">{p.title}</p>
-                          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{fmtPrice(p.price)}</p>
-                        </div>
-                        {sel && <Check className="w-5 h-5 text-emerald-600 shrink-0" />}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-              <button type="button" onClick={claimInvite} disabled={busy || !activeId} className={btn + " bg-emerald-600 text-white"}>
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-                <span>{activeId ? (bn ? "৭ দিনের বুস্ট নিন" : "Take 7-day boost") : (bn ? "আগে একটি পোস্ট বাছুন" : "Pick a listing first")}</span>
-              </button>
             </div>
-          )}
+            <button type="button" onClick={claimInvite} disabled={busy || !activeId || !canClaim} className={btn + " bg-emerald-600 text-white"}>
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+              <span>
+                {!canClaim
+                  ? (bn ? "৫ জন পূর্ণ হলে বুস্ট নিতে পারবেন" : "Available at 5 friends")
+                  : activeId
+                  ? (bn ? "৭ দিনের বুস্ট নিন" : "Take 7-day boost")
+                  : (bn ? "আগে একটি পোস্ট বাছুন" : "Pick a listing first")}
+              </span>
+            </button>
+          </div>
           {msg && <p className="text-xs font-bold text-slate-700 dark:text-slate-200 text-center">{msg}</p>}
         </div>
       )}
