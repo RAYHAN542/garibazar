@@ -171,3 +171,5 @@
 2026-12-06 | claude | দোকান পেজ এখন /s/আইডি ঠিকানাও চেনে (sw.js ধীর নেটওয়ার্কে খোলস দেখালেও দোকান খোলে) | src/components/SellerPage.tsx
 
 2026-12-06 | claude | sw.js: /s/ /l/ /api/ সোজা নেটওয়ার্কে (পুরোনো খোলস দেখানো বন্ধ), ক্যাশ v6 | public/sw.js
+
+2026-12-06 | claude | দোকান শেয়ার প্রিভিউ ও শেয়ার-লাইন আকর্ষণীয় করা (অ্যাপে ফ্রি দেখুন, বাংলা সংখ্যা, og:site_name) | api/_lib/seller.ts, src/components/SellerPage.tsx

@@ -58,8 +58,8 @@ export async function sellerShareHandler(req: any, res: any, sellerId: string) {
         } catch (_) {}
         if (live.length) {
           const shopName = String(live[0].seller_name || rows[0].seller_name || "").trim() || "বিক্রেতা";
-          title = `${shopName}-এর দোকান: ${total}টি গাড়ি ও পার্টস | গাড়ি বাজার`;
-          description = `${shopName}-এর সব গাড়ি, বাইক ও পার্টস এক জায়গায় দেখুন এবং সরাসরি যোগাযোগ করুন।`;
+          title = `${shopName}-এর ${Number(total).toLocaleString("bn-BD")}টি গাড়ি ও পার্টস, অ্যাপে ফ্রি দেখুন`;
+          description = `📲 গাড়ি বাজার অ্যাপ ইনস্টল করুন: ${shopName}-এর সব গাড়ি, বাইক ও পার্টসের ছবি, দাম ও বিস্তারিত ফ্রিতে দেখুন।`;
           const firstImg = live
             .map((r) => (Array.isArray(r.images) ? r.images[0] : ""))
             .find((s) => typeof s === "string" && /^https?:\/\//.test(s));
@@ -92,6 +92,7 @@ export async function sellerShareHandler(req: any, res: any, sellerId: string) {
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:type" content="website" />
+<meta property="og:site_name" content="গাড়ি বাজার" />
 <meta property="og:url" content="${esc(shareUrl)}" />
 <meta property="og:image" content="${esc(image)}" />
 <meta name="twitter:card" content="summary_large_image" />
