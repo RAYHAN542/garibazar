@@ -856,7 +856,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
           </div>
 
           {!isOwner && !isSold && (
-            <div className="flex gap-2 mt-2.5">
+            <div className="flex flex-wrap gap-2 mt-2.5">
               <a
                 id="detail-contact-tele"
                 href={`tel:${fetchedContactNumber || ""}`}
@@ -880,6 +880,18 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
                 >
                   <span>💬</span>{language === "bn" ? "চ্যাট" : "Chat"}
                 </button>
+              )}
+                          <button
+                type="button"
+                onClick={handleAddToDashboard}
+                disabled={isAddingToDashboard}
+                aria-label={language === "bn" ? "ড্যাশবোর্ডে সংরক্ষণ করুন" : "Save to Dashboard"}
+                className={`w-12 h-12 rounded-xl border flex items-center justify-center cursor-pointer shrink-0 ${addToDashboardSuccess ? "border-emerald-500/40 text-emerald-500 bg-emerald-500/10" : "border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100"}`}
+              >
+                {isAddingToDashboard ? <Loader2 className="w-5 h-5 animate-spin" /> : addToDashboardSuccess ? <CheckCircle2 className="w-5 h-5" /> : <ShoppingBag className="w-5 h-5" />}
+              </button>
+              {addToDashboardError && (
+                <p className="w-full text-[11px] font-bold text-red-500">{addToDashboardError}</p>
               )}
             </div>
           )}
@@ -980,42 +992,8 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
             )}
 
             {/* Quick Actions (Add to Dashboard, Report) */}
-            <div className="pt-2 border-t border-slate-150 dark:border-slate-800/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              {!isOwner && (
-              <div className="flex-1">
-                {addToDashboardSuccess ? (
-                  <div className="w-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-450 py-3 px-5 rounded-xl font-bold text-xs text-center flex items-center justify-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 animate-pulse" />
-                    <span>
-                      {language === "bn" ? "ড্যাশবোর্ডের 'সংরক্ষিত' ট্যাবে যুক্ত হয়েছে!" : "Saved to your Dashboard's 'Saved' tab!"}
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleAddToDashboard}
-                      disabled={isAddingToDashboard}
-                      className="w-full py-3 px-5 rounded-xl font-bold text-xs transition-all duration-250 flex items-center justify-center gap-2 cursor-pointer shadow-md bg-amber-500 hover:bg-amber-600 text-slate-950 active:scale-95 disabled:opacity-50"
-                    >
-                      {isAddingToDashboard ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <ShoppingBag className="w-4 h-4" />
-                      )}
-                      <span>
-                        {language === "bn" ? "ড্যাশবোর্ডে সংরক্ষণ করুন" : "Save to Dashboard"}
-                      </span>
-                    </button>
-                    {addToDashboardError && (
-                      <p className="mt-1.5 text-[11px] font-bold text-red-500 text-center">
-                        {addToDashboardError}
-                      </p>
-                    )}
-                  </>
-                )}
-              </div>
-              )}
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center gap-6">
+              
 
               
 
@@ -1023,11 +1001,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
               <button
                 type="button"
                 onClick={handleShareListing}
-                className={`px-4 py-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer border ${
-                  shareCopied
-                    ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500"
-                    : "bg-white border-slate-200 text-slate-505 hover:bg-slate-50 hover:text-amber-600 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-850 dark:hover:text-amber-400"
-                }`}
+            className={`text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer ${shareCopied ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400 hover:text-amber-600"}`}
               >
                 {shareCopied ? <CheckCircle2 className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
                 <span>
@@ -1052,11 +1026,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
                     }
                   }}
                   disabled={hasReported}
-                  className={`px-4 py-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer border ${
-                    hasReported
-                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500 cursor-not-allowed"
-                      : "bg-white border-slate-200 text-slate-505 hover:bg-slate-50 hover:text-red-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-850 dark:hover:text-red-400"
-                  }`}
+            className={`text-sm font-semibold transition flex items-center gap-1.5 ${hasReported ? "text-emerald-600 dark:text-emerald-400 cursor-not-allowed" : "text-red-500 hover:text-red-600 cursor-pointer"}`}
                 >
                   <Flag className="w-4 h-4" />
                   <span>
