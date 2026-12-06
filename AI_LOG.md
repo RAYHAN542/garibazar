@@ -167,3 +167,5 @@
 2026-12-05 | claude-chat | চ্যাটে মেসেজ ডিলিট অন্য জনের খোলা চ্যাটে লাইভ মুছে যাওয়া (Supabase broadcast msg_deleted, কারণ DELETE ইভেন্ট ফিল্টারে আসে না) | src/components/ChatView.tsx
 
 2026-12-05 | claude | কোলাজে আসল লোগো (logo-white.jpg, গোল) ও স্মার্ট ক্রপ | api/_lib/seller.ts
+
+2026-12-06 | claude | দোকান পেজ এখন /s/আইডি ঠিকানাও চেনে (sw.js ধীর নেটওয়ার্কে খোলস দেখালেও দোকান খোলে) | src/components/SellerPage.tsx

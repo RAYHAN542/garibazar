@@ -9,7 +9,10 @@ type Row = { id: string; title: string; price: number | null; img: string; locat
 
 const getSellerId = (): string => {
   try {
-    return new URLSearchParams(window.location.search).get("seller") || "";
+    const q = new URLSearchParams(window.location.search).get("seller");
+    if (q) return q;
+    const m = window.location.pathname.match(/^\/s\/([A-Za-z0-9_-]{1,64})\/?$/);
+    return m ? m[1] : "";
   } catch (_) {
     return "";
   }
@@ -26,7 +29,7 @@ export default function SellerPage() {
   const [total, setTotal] = useState<number | null>(null);
 
   const clearParam = () => {
-    try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
+    try { const p = window.location.pathname; window.history.replaceState(null, "", p.startsWith("/s/") ? "/" : p); } catch (_) {}
   };
   const close = () => {
     try { window.history.back(); } catch (_) { setSellerId(""); clearParam(); }
