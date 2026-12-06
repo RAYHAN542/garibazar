@@ -165,3 +165,5 @@
 2026-12-05 | claude-chat | পোস্ট ডিটেইলের নিচের বাটন গোছানো: Save আইকন হয়ে Call/Chat-এর পাশে, Share ও Report ছোট লেখা এক সারিতে, বড় Save বাটন বাদ | src/components/ListingDetailModal.tsx
 2026-12-05 | claude-chat | Chat বাটনে মাঝে মধ্যে হোমে যাওয়া ঠিক: চ্যাট খোলার পর ২.৫ সেকেন্ড পোস্ট-বন্ধের history.back()-এর popstate ট্যাব ফেরানো উপেক্ষা (chatNavLockRef) | src/App.tsx
 2026-12-05 | claude-chat | চ্যাটে মেসেজ ডিলিট অন্য জনের খোলা চ্যাটে লাইভ মুছে যাওয়া (Supabase broadcast msg_deleted, কারণ DELETE ইভেন্ট ফিল্টারে আসে না) | src/components/ChatView.tsx
+
+2026-12-05 | claude | কোলাজে আসল লোগো (logo-white.jpg, গোল) ও স্মার্ট ক্রপ | api/_lib/seller.ts

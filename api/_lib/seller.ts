@@ -190,16 +190,18 @@ export async function sellerCollageHandler(req: any, res: any) {
       const [l, t, w, h] = rects[i];
       const tile = await sharp(fetched[i])
         .rotate()
-        .resize(w - G, h - G, { fit: "cover", position: "centre" })
+        .resize(w - G, h - G, { fit: "cover", position: (sharp as any).strategy?.attention || "centre" })
         .toBuffer();
       layers.push({ input: tile, left: l + G / 2, top: t + G / 2 });
     }
 
-    const logoBuf = await fetchBuf(`${SITE_URL}/icon-192.png`);
+    const logoBuf = await fetchBuf(`${SITE_URL}/logo-white.jpg`);
     if (logoBuf) {
       try {
-        const logo = await sharp(logoBuf).resize(104, 104).toBuffer();
-        layers.push({ input: logo, left: W - 104 - 18, top: H - 104 - 18 });
+        const LS = 130;
+        const mask = Buffer.from(`<svg width="${LS}" height="${LS}"><circle cx="${LS / 2}" cy="${LS / 2}" r="${LS / 2}" fill="#fff"/></svg>`);
+        const logo = await sharp(logoBuf).resize(LS, LS).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+        layers.push({ input: logo, left: W - LS - 20, top: H - LS - 20 });
       } catch (_) {}
     }
 
