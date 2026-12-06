@@ -931,6 +931,8 @@ export default function App() {
   // straight through to the very first/home state instead of stepping back
   // through the tabs you'd actually visited.
   const tabHistoryRef = useRef<string>(activeTab);
+  // 💬 (2026-12-05) চ্যাট বাটনে ট্যাপের পর পোস্ট বন্ধের history.back() যেন চ্যাট ট্যাব থেকে হোমে ফিরিয়ে না নেয়
+  const chatNavLockRef = useRef(0);
   const isRestoringTabRef = useRef(false);
 
   useEffect(() => {
@@ -949,6 +951,7 @@ export default function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleTabPopState = (event: PopStateEvent) => {
+      if (Date.now() < chatNavLockRef.current) return;
       const state = event.state as { garibazarTab?: string } | null;
       if (state && typeof state.garibazarTab === "string") {
         isRestoringTabRef.current = true;
@@ -2259,7 +2262,7 @@ export default function App() {
             {/* TAB 1: MARKETPLACE */}
             {activeTab === 'market' && (
               <Suspense fallback={<div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-amber-500" /></div>}>
-                <MarketplaceTab onStartChat={(l) => { setInitialListingToChat(l); setSelectedListing(null); setActiveTab("chats"); }}
+                <MarketplaceTab onStartChat={(l) => { chatNavLockRef.current = Date.now() + 2500; setInitialListingToChat(l); setSelectedListing(null); setActiveTab("chats"); }}
                   language={language}
                   activeTranslations={activeTranslations}
                   searchQuery={searchQuery}
@@ -3082,6 +3085,7 @@ export default function App() {
             setIsAuthOpen(true);
           }}
           onInitiateSellerChat={(listingToChat) => {
+          chatNavLockRef.current = Date.now() + 2500;
             setInitialListingToChat(listingToChat);
             setSelectedListing(null);
             setActiveTab("chats");
@@ -3166,6 +3170,7 @@ export default function App() {
             handleViewListingDetails(listing);
           }}
           onInitiateSellerChat={(listing) => {
+          chatNavLockRef.current = Date.now() + 2500;
             setInitialListingToChat(listing);
             setActiveSellerShopId(null);
             setSelectedListing(null);
