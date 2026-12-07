@@ -1,0 +1,110 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 8927a1b..e3b96b4 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1072,10 +1072,41 @@ export default function App() {
+     };
+ 
+     syncSession();
++    // Google দিয়ে লগইন করলে AuthModal-এর phone ফ্লো চলে না, তাই এখানে
++    // লোকাল সেশন প্রোফাইল বানিয়ে রাখা হয় (users রো trigger আগেই তৈরি করে)।
++    const saveOAuthSessionUser = async (authUser: any) => {
++      try {
++        const { data: userRow } = await supabase.from("users").select("*").eq("uid", authUser.id).maybeSingle();
++        const { data: adminRow } = await supabase.from("admins").select("uid").eq("uid", authUser.id).maybeSingle();
++        const meta = authUser.user_metadata || {};
++        const sessionUser = {
++          uid: authUser.id,
++          displayName: userRow?.name || meta.full_name || meta.name,
++          email: userRow?.email || authUser.email,
++          phoneNumber: userRow?.phone || "",
++          city: userRow?.city,
++          profilePicture: userRow?.profile_picture || meta.avatar_url || meta.picture,
++          simulatedCredits: userRow?.simulated_credits ?? 5000,
++          referralCode: userRow?.referral_code,
++          isAdmin: !!adminRow,
++        };
++        localStorage.setItem("gari_bazar_session_user", JSON.stringify(sessionUser));
++        if (mounted) {
++          setUser((prev: any) => ({ ...(prev || {}), displayName: sessionUser.displayName, photoURL: sessionUser.profilePicture, isAdmin: sessionUser.isAdmin }));
++          setUserMetadata((prev: any) => ({ ...(prev || {}), ...sessionUser }));
++        }
++      } catch (err) {
++        console.warn("OAuth session profile sync failed:", err);
++      }
++    };
++
+     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+       if (!mounted) return;
+       if (session?.user) {
+         const authUser = session.user;
++        if (_event === "SIGNED_IN" && authUser.app_metadata?.provider === "google" && (() => { try { return JSON.parse(localStorage.getItem("gari_bazar_session_user") || "null")?.uid !== authUser.id; } catch { return true; } })()) {
++          setTimeout(() => saveOAuthSessionUser(authUser), 0);
++        }
+         setUser((prev: any) => ({
+           ...(prev || {}),
+           uid: authUser.id,
+diff --git a/src/components/AuthModal.tsx b/src/components/AuthModal.tsx
+index 377d39d..2ac6d2d 100644
+--- a/src/components/AuthModal.tsx
++++ b/src/components/AuthModal.tsx
+@@ -6,6 +6,7 @@ import { SupportedLanguage } from "../types";
+ import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
+ import { apiUrl } from "../utils/apiBase";
+ import { supabase } from "../supabase";
++import { Capacitor } from "@capacitor/core";
+ 
+ 
+ import { uploadToCloudinary } from "../utils/cloudinary";
+@@ -185,6 +186,28 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
+     setProfilePhotoPreview(URL.createObjectURL(file));
+   };
+ 
++  // Google লগইন (ওয়েব): Supabase OAuth। ফিরে এলে App.tsx সেশন ধরে নেয়।
++  // অ্যাপের (Capacitor) ভেতরে Google WebView আটকায়, তাই অ্যাপে বাটন আপাতত লুকানো।
++  const isNativeApp = Capacitor.isNativePlatform();
++  const handleGoogleLogin = async () => {
++    setError("");
++    setLoading(true);
++    try {
++      const { error: oauthError } = await supabase.auth.signInWithOAuth({
++        provider: "google",
++        options: {
++          redirectTo: window.location.origin,
++          queryParams: { prompt: "select_account" },
++        },
++      });
++      if (oauthError) throw oauthError;
++    } catch (err: any) {
++      console.error(err);
++      setError(language === "bn" ? "Google দিয়ে লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।" : "Could not start Google sign-in. Please try again.");
++      setLoading(false);
++    }
++  };
++
+   const handlePhoneLogin = async (e: React.FormEvent) => {
+     e.preventDefault();
+     setError("");
+@@ -459,6 +482,22 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
+                 {language === "bn" ? "লগইন করুন" : "Log In"}
+               </button>
+             </div>
++            {!isNativeApp && (
++              <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
++                <p className="text-xs text-slate-500 dark:text-slate-400 text-center mb-2">
++                  {language === "bn" ? "অথবা" : "or"}
++                </p>
++                <button
++                  type="button"
++                  onClick={handleGoogleLogin}
++                  disabled={loading}
++                  className="w-full py-2.5 px-4 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-bold rounded-xl text-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 disabled:opacity-60"
++                >
++                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
++                  {language === "bn" ? "Google দিয়ে চালিয়ে যান" : "Continue with Google"}
++                </button>
++              </div>
++            )}
+           </div>
+         ) : step === "phone" ? (
+           <form onSubmit={resetMode ? handlePhoneReset : phoneAuthMode === "login" ? handlePhoneLogin : handlePhoneSignup} className="space-y-4">
