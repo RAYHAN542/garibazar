@@ -838,14 +838,14 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                               ? (language === "bn" ? "নোটিফিকেশন চালু আছে ✅" : "Notifications are on ✅")
                               : nativePerm === "denied"
                               ? (language === "bn" ? "নোটিফিকেশন বন্ধ আছে" : "Notifications are off")
-                              : (language === "bn" ? "পছন্দের গাড়ির নোটিফিকেশন পান" : "Get alerts for cars you like")}
+                              : (language === "bn" ? "পছন্দের গাড়ি এলেই সবার আগে জানুন 🔔" : "Be first to know when your car arrives 🔔")}
                           </h3>
                           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold leading-relaxed">
                             {nativePerm === "granted"
                               ? (language === "bn" ? "আপনার পছন্দের গাড়ির নতুন পোস্ট এলে সাথে সাথে জানানো হবে।" : "You'll be alerted as soon as a car you like is posted.")
                               : nativePerm === "denied"
                               ? (language === "bn" ? "ফোনের সেটিংস > অ্যাপস > Gari Bazar > নোটিফিকেশন থেকে চালু করুন। চালু করলে পছন্দের গাড়ির নতুন পোস্টের খবর পাবেন।" : "Turn them on from Phone Settings > Apps > Gari Bazar > Notifications to get alerts for new cars you like.")
-                              : (language === "bn" ? "আপনি যে গাড়ি খুঁজছেন, তেমন নতুন গাড়ি পোস্ট হলেই সাথে সাথে জানাব। অন্য কেউ নিয়ে নেওয়ার আগে আপনিই প্রথমে দেখতে পাবেন।" : "As soon as a car like the ones you're looking at is posted, we'll tell you, so you see it before anyone else.")}
+                              : (language === "bn" ? "আপনি যেমন গাড়ি খুঁজছেন, তেমন গাড়ি পোস্ট হলেই সাথে সাথে জানাব, অন্য কেউ নিয়ে নেওয়ার আগেই। বিক্রেতার মেসেজ বা উত্তরও মিস হবে না। চাইলে যখন খুশি ফোনের সেটিংস থেকে বন্ধ করতে পারবেন।" : "We'll tell you right away when a car like the ones you're looking at is posted, before anyone else grabs it. You won't miss a seller's reply either, and you can turn it off anytime in your phone settings.")}
                           </p>
                         </div>
                       </div>

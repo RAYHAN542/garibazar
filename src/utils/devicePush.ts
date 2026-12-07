@@ -17,7 +17,7 @@ const DEVICE_KEY = "gb_device_id";
 const ASK_KEY = "gb_notif_ask_v1";
 const NATIVE_PUSH_STATUS_KEY = "gari_bazar_native_push_status";
 // প্রথমবার দেখানোর পর কত দিন পরপর আবার দেখানো হবে: ২, ৫, ১০ দিন (সর্বোচ্চ ৩ বার আবার)
-const REASK_GAP_DAYS = [0, 0, 0, 0]; // প্রতিবার অ্যাপ খুললে আবার দেখাবে, মোট ৫ বার
+const REASK_GAP_DAYS = [1, 1, 1, 1]; // প্রতিদিন ১ বার, মোট ৫ দিনে ৫ বার
 
 export type PushPerm = "granted" | "denied" | "default" | "unsupported";
 
@@ -140,7 +140,7 @@ export function shouldAutoAsk(): boolean {
     const last = Number(s.last) || 0;
     if (n === 0) return true;
     if (n > REASK_GAP_DAYS.length) return false;
-    return Date.now() - last >= REASK_GAP_DAYS[n - 1] * 86400000;
+    return new Date(last).toDateString() !== new Date().toDateString();
   } catch (_) {
     return false;
   }
