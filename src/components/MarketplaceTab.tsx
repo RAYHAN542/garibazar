@@ -184,7 +184,7 @@ export default function MarketplaceTab({
   // প্রথম গাড়ি খোলার ৬ সেকেন্ড পর নরম পপআপ; "পরে" বললে ২/৫/১০ দিন পর আবার (সর্বোচ্চ ৩ বার)।
   // অ্যাপে ঢোকার ৪ সেকেন্ড পর নরম পপআপ (ফোনের অনুমতি "জিজ্ঞেস করা হয়নি" থাকলে)। "পরে" বললে ২/৫/১০ দিন পর আবার।
   useEffect(() => {
-    if (!isNativeDevice() || nativePerm !== "default") return;
+    if (!isNativeDevice() || (nativePerm !== "default" && nativePerm !== "denied")) return;
     if (!shouldAutoAsk()) return;
     const askTimer = window.setTimeout(() => {
       setIsNotifModalOpen(true);

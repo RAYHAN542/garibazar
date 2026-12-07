@@ -16,8 +16,7 @@ import { savedSearchesPayload } from "./savedSearches";
 const DEVICE_KEY = "gb_device_id";
 const ASK_KEY = "gb_notif_ask_v1";
 const NATIVE_PUSH_STATUS_KEY = "gari_bazar_native_push_status";
-// প্রথমবার দেখানোর পর কত দিন পরপর আবার দেখানো হবে: ২, ৫, ১০ দিন (সর্বোচ্চ ৩ বার আবার)
-const REASK_GAP_DAYS = [1, 1, 1, 1]; // প্রতিদিন ১ বার, মোট ৫ দিনে ৫ বার
+// নোটিফিকেশন চালু না থাকলে প্রতিদিন অ্যাপে ঢুকলে একবার পপআপ (চালু করলে আর নয়)
 
 export type PushPerm = "granted" | "denied" | "default" | "unsupported";
 
@@ -139,7 +138,6 @@ export function shouldAutoAsk(): boolean {
     const n = Number(s.n) || 0;
     const last = Number(s.last) || 0;
     if (n === 0) return true;
-    if (n > REASK_GAP_DAYS.length) return false;
     return new Date(last).toDateString() !== new Date().toDateString();
   } catch (_) {
     return false;
