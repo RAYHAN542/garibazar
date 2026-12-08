@@ -348,6 +348,7 @@ export default function App() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   // Google দিয়ে ঢোকা ইউজারের নম্বর না থাকলে নাম/ছবি/নম্বর নেওয়ার পাতা
   const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
+  const [profileEditOpen, setProfileEditOpen] = useState(false);
   const isGoogleUserRef = useRef(false);
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [selectedListing, setSelectedListing] = useState<PartListing | null>(null);
@@ -2388,6 +2389,7 @@ export default function App() {
                   handleDeleteListingBySeller={handleDeleteListingBySeller}
                   handleViewListingDetails={handleViewListingDetails}
                   setEditingListing={setEditingListing}
+                  onEditProfile={() => setProfileEditOpen(true)}
                   dashboardSubTab={dashboardSubTab}
                   setDashboardSubTab={setDashboardSubTab}
                   selectedPromoPkg={selectedPromoPkg}
@@ -3107,15 +3109,19 @@ export default function App() {
         }}
       />
 
-      {completeProfileOpen && user?.uid && (
+      {(completeProfileOpen || profileEditOpen) && user?.uid && (
         <CompleteProfileModal
-          isOpen={completeProfileOpen}
+          isOpen={completeProfileOpen || profileEditOpen}
+          mode={profileEditOpen ? "edit" : "complete"}
+          onClose={() => setProfileEditOpen(false)}
           language={language}
           uid={user.uid}
           initialName={userMetadata?.displayName || user?.displayName}
           initialPicture={userMetadata?.profilePicture || user?.photoURL}
+          initialPhone={userMetadata?.phoneNumber || ""}
+          initialCity={userMetadata?.city || ""}
           onDone={(p) => {
-            const patch = { displayName: p.name, phoneNumber: p.phone, profilePicture: p.profilePicture };
+            const patch = { displayName: p.name, phoneNumber: p.phone, profilePicture: p.profilePicture, ...(p.city !== undefined ? { city: p.city } : {}) };
             setUserMetadata((prev: any) => ({ ...(prev || {}), ...patch }));
             setUser((prev: any) => ({ ...(prev || {}), displayName: p.name, photoURL: p.profilePicture }));
             try {
@@ -3123,6 +3129,7 @@ export default function App() {
               localStorage.setItem("gari_bazar_session_user", JSON.stringify({ ...parsed, ...patch }));
             } catch (e) {}
             setCompleteProfileOpen(false);
+            setProfileEditOpen(false);
           }}
         />
       )}

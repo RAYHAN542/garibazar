@@ -1,7 +1,7 @@
 import { Suspense, lazy } from "react";
 import {
   Grid, ShoppingBag, Eye, Sparkles, ShieldAlert, ShieldCheck, Loader2,
-  ChevronDown, Cpu, CreditCard, Lock, MapPin, Zap, Phone,
+  ChevronDown, Cpu, CreditCard, Lock, MapPin, Zap, Phone, Pencil,
 } from "lucide-react";
 import { ListingCard } from "./ListingCard";
 import { AD_PACKAGES } from "../translations";
@@ -29,6 +29,7 @@ interface DashboardTabProps {
   handleDeleteListingBySeller: (itemId: string) => Promise<void>;
   handleViewListingDetails: (listing: PartListing) => Promise<void>;
   setEditingListing: (listing: PartListing | null) => void;
+  onEditProfile?: () => void;
   dashboardSubTab: DashboardSubTab;
   setDashboardSubTab: (tab: DashboardSubTab) => void;
   selectedPromoPkg: any;
@@ -66,6 +67,7 @@ export default function DashboardTab({
   handleDeleteListingBySeller,
   handleViewListingDetails,
   setEditingListing,
+  onEditProfile,
   dashboardSubTab,
   setDashboardSubTab,
   selectedPromoPkg,
@@ -423,6 +425,16 @@ export default function DashboardTab({
                                 {userMetadata?.city || "Dhaka"}
                               </span>
                             </div>
+                            {onEditProfile && (
+                              <button
+                                type="button"
+                                onClick={onEditProfile}
+                                className="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-400 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded-full cursor-pointer"
+                              >
+                                <Pencil className="w-3 h-3" />
+                                {language === "bn" ? "এডিট করুন" : "Edit"}
+                              </button>
+                            )}
                           </div>
                         </div>
 
