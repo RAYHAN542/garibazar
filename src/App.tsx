@@ -39,6 +39,7 @@ import MarketReportPage from "./components/MarketReportPage";
 const ListingDetailModal = lazy(() => import("./components/ListingDetailModal").then(m => ({ default: m.ListingDetailModal })));
 const EditListingModal = lazy(() => import("./components/EditListingModal").then(m => ({ default: m.EditListingModal })));
 const AuthModal = lazy(() => import("./components/AuthModal").then(m => ({ default: m.AuthModal })));
+const CompleteProfileModal = lazy(() => import("./components/CompleteProfileModal").then(m => ({ default: m.CompleteProfileModal })));
 const PromoteAdModal = lazy(() => import("./components/PromoteAdModal").then(m => ({ default: m.PromoteAdModal })));
 const LotteryModal = lazy(() => import("./components/LotteryModal").then(m => ({ default: m.LotteryModal })));
 const AddPartForm = lazy(() => import("./components/AddPartForm").then(m => ({ default: m.AddPartForm })));
@@ -345,6 +346,9 @@ export default function App() {
   
   // UI Triggers & Modals
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  // Google দিয়ে ঢোকা ইউজারের নম্বর না থাকলে নাম/ছবি/নম্বর নেওয়ার পাতা
+  const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
+  const isGoogleUserRef = useRef(false);
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [selectedListing, setSelectedListing] = useState<PartListing | null>(null);
   const [promotingListing, setPromotingListing] = useState<PartListing | null>(null);
@@ -1061,6 +1065,7 @@ export default function App() {
       if (!mounted) return;
       if (data.session?.user) {
         const authUser = data.session.user;
+        isGoogleUserRef.current = authUser.app_metadata?.provider === "google";
         setUser((prev: any) => ({
           ...(prev || {}),
           uid: authUser.id,
@@ -1104,6 +1109,7 @@ export default function App() {
       if (!mounted) return;
       if (session?.user) {
         const authUser = session.user;
+        isGoogleUserRef.current = authUser.app_metadata?.provider === "google";
         if (_event === "SIGNED_IN" && authUser.app_metadata?.provider === "google" && (() => { try { return JSON.parse(localStorage.getItem("gari_bazar_session_user") || "null")?.uid !== authUser.id; } catch { return true; } })()) {
           setTimeout(() => saveOAuthSessionUser(authUser), 0);
         }
@@ -1205,6 +1211,7 @@ export default function App() {
         lastLotteryDate: row.last_lottery_date,
       };
       setUserMetadata((prev: any) => ({ ...prev, ...mapped }));
+      if (isGoogleUserRef.current && !row.phone) setCompleteProfileOpen(true);
 
       // Sync back to local storage
       const stored = localStorage.getItem("gari_bazar_session_user");
@@ -3099,6 +3106,26 @@ export default function App() {
           setIsAuthOpen(false);
         }}
       />
+
+      {completeProfileOpen && user?.uid && (
+        <CompleteProfileModal
+          isOpen={completeProfileOpen}
+          language={language}
+          uid={user.uid}
+          initialName={userMetadata?.displayName || user?.displayName}
+          initialPicture={userMetadata?.profilePicture || user?.photoURL}
+          onDone={(p) => {
+            const patch = { displayName: p.name, phoneNumber: p.phone, profilePicture: p.profilePicture };
+            setUserMetadata((prev: any) => ({ ...(prev || {}), ...patch }));
+            setUser((prev: any) => ({ ...(prev || {}), displayName: p.name, photoURL: p.profilePicture }));
+            try {
+              const parsed = JSON.parse(localStorage.getItem("gari_bazar_session_user") || "{}");
+              localStorage.setItem("gari_bazar_session_user", JSON.stringify({ ...parsed, ...patch }));
+            } catch (e) {}
+            setCompleteProfileOpen(false);
+          }}
+        />
+      )}
 
       {/* 2. Listing Details walk thoughts */}
       {selectedListing && (
