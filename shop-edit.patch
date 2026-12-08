@@ -1,0 +1,195 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 315f906..bec84ae 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -348,6 +348,7 @@ export default function App() {
+   const [isAuthOpen, setIsAuthOpen] = useState(false);
+   // Google দিয়ে ঢোকা ইউজারের নম্বর না থাকলে নাম/ছবি/নম্বর নেওয়ার পাতা
+   const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
++  const [profileEditOpen, setProfileEditOpen] = useState(false);
+   const isGoogleUserRef = useRef(false);
+   const [isLegalOpen, setIsLegalOpen] = useState(false);
+   const [selectedListing, setSelectedListing] = useState<PartListing | null>(null);
+@@ -2388,6 +2389,7 @@ export default function App() {
+                   handleDeleteListingBySeller={handleDeleteListingBySeller}
+                   handleViewListingDetails={handleViewListingDetails}
+                   setEditingListing={setEditingListing}
++                  onEditProfile={() => setProfileEditOpen(true)}
+                   dashboardSubTab={dashboardSubTab}
+                   setDashboardSubTab={setDashboardSubTab}
+                   selectedPromoPkg={selectedPromoPkg}
+@@ -3107,15 +3109,19 @@ export default function App() {
+         }}
+       />
+ 
+-      {completeProfileOpen && user?.uid && (
++      {(completeProfileOpen || profileEditOpen) && user?.uid && (
+         <CompleteProfileModal
+-          isOpen={completeProfileOpen}
++          isOpen={completeProfileOpen || profileEditOpen}
++          mode={profileEditOpen ? "edit" : "complete"}
++          onClose={() => setProfileEditOpen(false)}
+           language={language}
+           uid={user.uid}
+           initialName={userMetadata?.displayName || user?.displayName}
+           initialPicture={userMetadata?.profilePicture || user?.photoURL}
++          initialPhone={userMetadata?.phoneNumber || ""}
++          initialCity={userMetadata?.city || ""}
+           onDone={(p) => {
+-            const patch = { displayName: p.name, phoneNumber: p.phone, profilePicture: p.profilePicture };
++            const patch = { displayName: p.name, phoneNumber: p.phone, profilePicture: p.profilePicture, ...(p.city !== undefined ? { city: p.city } : {}) };
+             setUserMetadata((prev: any) => ({ ...(prev || {}), ...patch }));
+             setUser((prev: any) => ({ ...(prev || {}), displayName: p.name, photoURL: p.profilePicture }));
+             try {
+@@ -3123,6 +3129,7 @@ export default function App() {
+               localStorage.setItem("gari_bazar_session_user", JSON.stringify({ ...parsed, ...patch }));
+             } catch (e) {}
+             setCompleteProfileOpen(false);
++            setProfileEditOpen(false);
+           }}
+         />
+       )}
+diff --git a/src/components/CompleteProfileModal.tsx b/src/components/CompleteProfileModal.tsx
+index 88bf23b..b98917e 100644
+--- a/src/components/CompleteProfileModal.tsx
++++ b/src/components/CompleteProfileModal.tsx
+@@ -1,6 +1,7 @@
+ import React, { useRef, useState } from "react";
+-import { Camera, Loader2 } from "lucide-react";
++import { Camera, Loader2, X } from "lucide-react";
+ import { SupportedLanguage } from "../types";
++import { CITIES } from "../translations";
+ import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
+ import { supabase } from "../supabase";
+ import { uploadToCloudinary } from "../utils/cloudinary";
+@@ -12,7 +13,12 @@ interface CompleteProfileModalProps {
+   uid: string;
+   initialName?: string;
+   initialPicture?: string;
+-  onDone: (profile: { name: string; phone: string; profilePicture: string }) => void;
++  // "edit" = My Shop থেকে এডিট (বন্ধ করা যায়, ফোন/শহর আগে থেকে বসানো); "complete" = Google-এর পর প্রথমবার
++  mode?: "complete" | "edit";
++  initialPhone?: string;
++  initialCity?: string;
++  onClose?: () => void;
++  onDone: (profile: { name: string; phone: string; profilePicture: string; city?: string }) => void;
+ }
+ 
+ // বাংলা সংখ্যা (০-৯) ইংরেজিতে রূপান্তর
+@@ -22,10 +28,12 @@ const toEnglishDigits = (str: string): string => {
+ };
+ 
+ // Google দিয়ে প্রথমবার ঢোকার পর নাম, ছবি আর মোবাইল নম্বর নেওয়ার পাতা।
+-export function CompleteProfileModal({ isOpen, language, uid, initialName, initialPicture, onDone }: CompleteProfileModalProps) {
++export function CompleteProfileModal({ isOpen, language, uid, initialName, initialPicture, mode = "complete", initialPhone, initialCity, onClose, onDone }: CompleteProfileModalProps) {
+   const bn = language === "bn";
++  const isEdit = mode === "edit";
+   const [name, setName] = useState(initialName && initialName !== "User" ? initialName : "");
+-  const [phone, setPhone] = useState("");
++  const [phone, setPhone] = useState(toEnglishDigits(initialPhone || ""));
++  const [city, setCity] = useState(initialCity || "");
+   const [photoFile, setPhotoFile] = useState<File | null>(null);
+   const [photoPreview, setPhotoPreview] = useState<string | null>(initialPicture || null);
+   const [saving, setSaving] = useState(false);
+@@ -58,6 +66,7 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
+     setError("");
+     const cleanName = sanitizeText(name.trim(), 50);
+     const cleanPhone = toEnglishDigits(phone).replace(/\D/g, "");
++    const cleanCity = sanitizeText(city.trim(), 80);
+     if (!cleanName) {
+       setError(bn ? "আপনার নাম দিন" : "Enter your name");
+       return;
+@@ -80,9 +89,9 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
+       }
+       const { error: saveError } = await supabase
+         .from("users")
+-        .upsert({ uid, name: cleanName, phone: cleanPhone, profile_picture: profilePicture }, { onConflict: "uid" });
++        .upsert({ uid, name: cleanName, phone: cleanPhone, profile_picture: profilePicture, ...(isEdit || cleanCity ? { city: cleanCity || null } : {}) }, { onConflict: "uid" });
+       if (saveError) throw saveError;
+-      onDone({ name: cleanName, phone: cleanPhone, profilePicture });
++      onDone({ name: cleanName, phone: cleanPhone, profilePicture, ...(isEdit || cleanCity ? { city: cleanCity } : {}) });
+     } catch (err: any) {
+       console.error("Complete profile failed:", err);
+       setError(
+@@ -97,9 +106,16 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
+ 
+   return (
+     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+-      <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4">
++      <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4 relative">
++        {isEdit && onClose && (
++          <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
++            <X className="w-5 h-5" />
++          </button>
++        )}
+         <div className="text-center">
+-          <h2 className="text-xl font-black text-slate-900 dark:text-white">{bn ? "প্রোফাইল সম্পূর্ণ করুন" : "Complete Your Profile"}</h2>
++          <h2 className="text-xl font-black text-slate-900 dark:text-white">
++            {isEdit ? (bn ? "প্রোফাইল এডিট করুন" : "Edit Profile") : (bn ? "প্রোফাইল সম্পূর্ণ করুন" : "Complete Your Profile")}
++          </h2>
+           <p className="text-xs text-slate-500 mt-1">{bn ? "ক্রেতারা যোগাযোগ করতে এই তথ্য দেখবে।" : "Buyers will see this to contact you."}</p>
+         </div>
+ 
+@@ -139,6 +155,16 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
+             placeholder="01XXXXXXXXX" />
+         </div>
+ 
++        <div>
++          <label className="text-[10px] font-bold block mb-1 text-slate-500">{bn ? "ঠিকানা / শহর" : "Address / City"}</label>
++          <input type="text" list="gb-city-options" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80}
++            className="w-full px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white"
++            placeholder={bn ? "যেমন: ঢাকা, মিরপুর" : "e.g. Dhaka, Mirpur"} />
++          <datalist id="gb-city-options">
++            {CITIES.map((c) => <option key={c} value={c} />)}
++          </datalist>
++        </div>
++
+         <button type="submit" disabled={saving}
+           className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold rounded-lg text-sm flex items-center justify-center gap-2">
+           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+diff --git a/src/components/DashboardTab.tsx b/src/components/DashboardTab.tsx
+index 9c07cd4..ab85846 100644
+--- a/src/components/DashboardTab.tsx
++++ b/src/components/DashboardTab.tsx
+@@ -1,7 +1,7 @@
+ import { Suspense, lazy } from "react";
+ import {
+   Grid, ShoppingBag, Eye, Sparkles, ShieldAlert, ShieldCheck, Loader2,
+-  ChevronDown, Cpu, CreditCard, Lock, MapPin, Zap, Phone,
++  ChevronDown, Cpu, CreditCard, Lock, MapPin, Zap, Phone, Pencil,
+ } from "lucide-react";
+ import { ListingCard } from "./ListingCard";
+ import { AD_PACKAGES } from "../translations";
+@@ -29,6 +29,7 @@ interface DashboardTabProps {
+   handleDeleteListingBySeller: (itemId: string) => Promise<void>;
+   handleViewListingDetails: (listing: PartListing) => Promise<void>;
+   setEditingListing: (listing: PartListing | null) => void;
++  onEditProfile?: () => void;
+   dashboardSubTab: DashboardSubTab;
+   setDashboardSubTab: (tab: DashboardSubTab) => void;
+   selectedPromoPkg: any;
+@@ -66,6 +67,7 @@ export default function DashboardTab({
+   handleDeleteListingBySeller,
+   handleViewListingDetails,
+   setEditingListing,
++  onEditProfile,
+   dashboardSubTab,
+   setDashboardSubTab,
+   selectedPromoPkg,
+@@ -423,6 +425,16 @@ export default function DashboardTab({
+                                 {userMetadata?.city || "Dhaka"}
+                               </span>
+                             </div>
++                            {onEditProfile && (
++                              <button
++                                type="button"
++                                onClick={onEditProfile}
++                                className="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-400 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded-full cursor-pointer"
++                              >
++                                <Pencil className="w-3 h-3" />
++                                {language === "bn" ? "এডিট করুন" : "Edit"}
++                              </button>
++                            )}
+                           </div>
+                         </div>
+ 
