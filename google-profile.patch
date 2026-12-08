@@ -1,0 +1,242 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index e3b96b4..315f906 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -39,6 +39,7 @@ import MarketReportPage from "./components/MarketReportPage";
+ const ListingDetailModal = lazy(() => import("./components/ListingDetailModal").then(m => ({ default: m.ListingDetailModal })));
+ const EditListingModal = lazy(() => import("./components/EditListingModal").then(m => ({ default: m.EditListingModal })));
+ const AuthModal = lazy(() => import("./components/AuthModal").then(m => ({ default: m.AuthModal })));
++const CompleteProfileModal = lazy(() => import("./components/CompleteProfileModal").then(m => ({ default: m.CompleteProfileModal })));
+ const PromoteAdModal = lazy(() => import("./components/PromoteAdModal").then(m => ({ default: m.PromoteAdModal })));
+ const LotteryModal = lazy(() => import("./components/LotteryModal").then(m => ({ default: m.LotteryModal })));
+ const AddPartForm = lazy(() => import("./components/AddPartForm").then(m => ({ default: m.AddPartForm })));
+@@ -345,6 +346,9 @@ export default function App() {
+   
+   // UI Triggers & Modals
+   const [isAuthOpen, setIsAuthOpen] = useState(false);
++  // Google দিয়ে ঢোকা ইউজারের নম্বর না থাকলে নাম/ছবি/নম্বর নেওয়ার পাতা
++  const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
++  const isGoogleUserRef = useRef(false);
+   const [isLegalOpen, setIsLegalOpen] = useState(false);
+   const [selectedListing, setSelectedListing] = useState<PartListing | null>(null);
+   const [promotingListing, setPromotingListing] = useState<PartListing | null>(null);
+@@ -1061,6 +1065,7 @@ export default function App() {
+       if (!mounted) return;
+       if (data.session?.user) {
+         const authUser = data.session.user;
++        isGoogleUserRef.current = authUser.app_metadata?.provider === "google";
+         setUser((prev: any) => ({
+           ...(prev || {}),
+           uid: authUser.id,
+@@ -1104,6 +1109,7 @@ export default function App() {
+       if (!mounted) return;
+       if (session?.user) {
+         const authUser = session.user;
++        isGoogleUserRef.current = authUser.app_metadata?.provider === "google";
+         if (_event === "SIGNED_IN" && authUser.app_metadata?.provider === "google" && (() => { try { return JSON.parse(localStorage.getItem("gari_bazar_session_user") || "null")?.uid !== authUser.id; } catch { return true; } })()) {
+           setTimeout(() => saveOAuthSessionUser(authUser), 0);
+         }
+@@ -1205,6 +1211,7 @@ export default function App() {
+         lastLotteryDate: row.last_lottery_date,
+       };
+       setUserMetadata((prev: any) => ({ ...prev, ...mapped }));
++      if (isGoogleUserRef.current && !row.phone) setCompleteProfileOpen(true);
+ 
+       // Sync back to local storage
+       const stored = localStorage.getItem("gari_bazar_session_user");
+@@ -3100,6 +3107,26 @@ export default function App() {
+         }}
+       />
+ 
++      {completeProfileOpen && user?.uid && (
++        <CompleteProfileModal
++          isOpen={completeProfileOpen}
++          language={language}
++          uid={user.uid}
++          initialName={userMetadata?.displayName || user?.displayName}
++          initialPicture={userMetadata?.profilePicture || user?.photoURL}
++          onDone={(p) => {
++            const patch = { displayName: p.name, phoneNumber: p.phone, profilePicture: p.profilePicture };
++            setUserMetadata((prev: any) => ({ ...(prev || {}), ...patch }));
++            setUser((prev: any) => ({ ...(prev || {}), displayName: p.name, photoURL: p.profilePicture }));
++            try {
++              const parsed = JSON.parse(localStorage.getItem("gari_bazar_session_user") || "{}");
++              localStorage.setItem("gari_bazar_session_user", JSON.stringify({ ...parsed, ...patch }));
++            } catch (e) {}
++            setCompleteProfileOpen(false);
++          }}
++        />
++      )}
++
+       {/* 2. Listing Details walk thoughts */}
+       {selectedListing && (
+         <ListingDetailModal 
+diff --git a/src/components/AuthModal.tsx b/src/components/AuthModal.tsx
+index 2ac6d2d..8c3c94a 100644
+--- a/src/components/AuthModal.tsx
++++ b/src/components/AuthModal.tsx
+@@ -23,7 +23,7 @@ const PRESET_AVATARS = [
+   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
+ ];
+ 
+-const compressImageToBlob = async (file: File, maxWidth = 512, maxHeight = 512): Promise<Blob> => {
++export const compressImageToBlob = async (file: File, maxWidth = 512, maxHeight = 512): Promise<Blob> => {
+   try {
+     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+       const objectUrl = URL.createObjectURL(file);
+diff --git a/src/components/CompleteProfileModal.tsx b/src/components/CompleteProfileModal.tsx
+new file mode 100644
+index 0000000..88bf23b
+--- /dev/null
++++ b/src/components/CompleteProfileModal.tsx
+@@ -0,0 +1,150 @@
++import React, { useRef, useState } from "react";
++import { Camera, Loader2 } from "lucide-react";
++import { SupportedLanguage } from "../types";
++import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
++import { supabase } from "../supabase";
++import { uploadToCloudinary } from "../utils/cloudinary";
++import { compressImageToBlob } from "./AuthModal";
++
++interface CompleteProfileModalProps {
++  isOpen: boolean;
++  language: SupportedLanguage;
++  uid: string;
++  initialName?: string;
++  initialPicture?: string;
++  onDone: (profile: { name: string; phone: string; profilePicture: string }) => void;
++}
++
++// বাংলা সংখ্যা (০-৯) ইংরেজিতে রূপান্তর
++const toEnglishDigits = (str: string): string => {
++  const bnDigits = "০১২৩৪৫৬৭৮৯";
++  return str.replace(/[০-৯]/g, (d) => String(bnDigits.indexOf(d)));
++};
++
++// Google দিয়ে প্রথমবার ঢোকার পর নাম, ছবি আর মোবাইল নম্বর নেওয়ার পাতা।
++export function CompleteProfileModal({ isOpen, language, uid, initialName, initialPicture, onDone }: CompleteProfileModalProps) {
++  const bn = language === "bn";
++  const [name, setName] = useState(initialName && initialName !== "User" ? initialName : "");
++  const [phone, setPhone] = useState("");
++  const [photoFile, setPhotoFile] = useState<File | null>(null);
++  const [photoPreview, setPhotoPreview] = useState<string | null>(initialPicture || null);
++  const [saving, setSaving] = useState(false);
++  const [error, setError] = useState("");
++  const fileRef = useRef<HTMLInputElement>(null);
++
++  if (!isOpen) return null;
++
++  const onPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
++    const file = e.target.files?.[0];
++    if (!file) return;
++    const lower = file.name.toLowerCase();
++    const isHeic = lower.endsWith(".heic") || lower.endsWith(".heif") || file.type === "image/heic" || file.type === "image/heif";
++    if (!file.type.startsWith("image/") && !isHeic) {
++      setError(bn ? "শুধু ছবি ফাইল দিতে পারবেন" : "Only image files are allowed");
++      return;
++    }
++    if (file.size > 10 * 1024 * 1024) {
++      setError(bn ? "ছবির সাইজ ১০MB এর কম হতে হবে" : "Photo must be under 10MB");
++      return;
++    }
++    setError("");
++    setPhotoFile(file);
++    if (photoPreview && photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
++    setPhotoPreview(URL.createObjectURL(file));
++  };
++
++  const submit = async (e: React.FormEvent) => {
++    e.preventDefault();
++    setError("");
++    const cleanName = sanitizeText(name.trim(), 50);
++    const cleanPhone = toEnglishDigits(phone).replace(/\D/g, "");
++    if (!cleanName) {
++      setError(bn ? "আপনার নাম দিন" : "Enter your name");
++      return;
++    }
++    if (!validateBanglaPhone(cleanPhone)) {
++      setError(bn ? "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন" : "Enter a valid 11-digit phone number");
++      return;
++    }
++    if (!photoFile && !photoPreview) {
++      setError(bn ? "একটি প্রোফাইল ছবি দিন" : "Please add a profile photo");
++      return;
++    }
++    setSaving(true);
++    try {
++      let profilePicture = photoPreview && !photoFile ? photoPreview : "";
++      if (photoFile) {
++        const blob = await compressImageToBlob(photoFile);
++        const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("upload/timeout")), 60000));
++        profilePicture = await Promise.race([uploadToCloudinary(blob), timeout]);
++      }
++      const { error: saveError } = await supabase
++        .from("users")
++        .upsert({ uid, name: cleanName, phone: cleanPhone, profile_picture: profilePicture }, { onConflict: "uid" });
++      if (saveError) throw saveError;
++      onDone({ name: cleanName, phone: cleanPhone, profilePicture });
++    } catch (err: any) {
++      console.error("Complete profile failed:", err);
++      setError(
++        err?.message === "upload/timeout"
++          ? (bn ? "ছবি আপলোড আটকে গেছে। আবার চেষ্টা করুন।" : "Photo upload timed out. Please try again.")
++          : (bn ? "সেভ করা যায়নি। আবার চেষ্টা করুন।" : "Could not save. Please try again.")
++      );
++    } finally {
++      setSaving(false);
++    }
++  };
++
++  return (
++    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
++      <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4">
++        <div className="text-center">
++          <h2 className="text-xl font-black text-slate-900 dark:text-white">{bn ? "প্রোফাইল সম্পূর্ণ করুন" : "Complete Your Profile"}</h2>
++          <p className="text-xs text-slate-500 mt-1">{bn ? "ক্রেতারা যোগাযোগ করতে এই তথ্য দেখবে।" : "Buyers will see this to contact you."}</p>
++        </div>
++
++        {error && <div className="p-3 bg-red-500/10 text-red-600 rounded-lg text-xs text-center">{error}</div>}
++
++        <div className="flex justify-center">
++          <button type="button" onClick={() => fileRef.current?.click()}
++            className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center bg-slate-50 dark:bg-slate-800">
++            {photoPreview ? (
++              <>
++                <img src={photoPreview} alt="preview" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
++                <span className="absolute bottom-0 inset-x-0 bg-slate-900/60 text-white flex items-center justify-center py-1">
++                  <Camera className="w-3.5 h-3.5" />
++                </span>
++              </>
++            ) : (
++              <>
++                <Camera className="w-6 h-6 text-slate-400" />
++                <div className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] font-bold text-center py-0.5">{bn ? "ছবি দিন" : "Add Photo"}</div>
++              </>
++            )}
++          </button>
++          <input type="file" ref={fileRef} onChange={onPhoto} accept="image/*" className="hidden" />
++        </div>
++
++        <div>
++          <label className="text-[10px] font-bold block mb-1 text-slate-500">{bn ? "আপনার নাম *" : "Name *"}</label>
++          <input type="text" required value={name} onChange={(e) => setName(e.target.value)}
++            className="w-full px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white"
++            placeholder={bn ? "আপনার নাম লিখুন" : "Your name"} />
++        </div>
++
++        <div>
++          <label className="text-[10px] font-bold block mb-1 text-slate-500">{bn ? "মোবাইল নম্বর *" : "Mobile Number *"}</label>
++          <input type="tel" required value={phone} onChange={(e) => setPhone(toEnglishDigits(e.target.value))}
++            className="w-full px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white"
++            placeholder="01XXXXXXXXX" />
++        </div>
++
++        <button type="submit" disabled={saving}
++          className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold rounded-lg text-sm flex items-center justify-center gap-2">
++          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
++          {saving ? (bn ? "সেভ হচ্ছে..." : "Saving...") : (bn ? "সেভ করুন" : "Save")}
++        </button>
++      </form>
++    </div>
++  );
++}
