@@ -1072,10 +1072,41 @@ export default function App() {
     };
 
     syncSession();
+    // Google দিয়ে লগইন করলে AuthModal-এর phone ফ্লো চলে না, তাই এখানে
+    // লোকাল সেশন প্রোফাইল বানিয়ে রাখা হয় (users রো trigger আগেই তৈরি করে)।
+    const saveOAuthSessionUser = async (authUser: any) => {
+      try {
+        const { data: userRow } = await supabase.from("users").select("*").eq("uid", authUser.id).maybeSingle();
+        const { data: adminRow } = await supabase.from("admins").select("uid").eq("uid", authUser.id).maybeSingle();
+        const meta = authUser.user_metadata || {};
+        const sessionUser = {
+          uid: authUser.id,
+          displayName: userRow?.name || meta.full_name || meta.name,
+          email: userRow?.email || authUser.email,
+          phoneNumber: userRow?.phone || "",
+          city: userRow?.city,
+          profilePicture: userRow?.profile_picture || meta.avatar_url || meta.picture,
+          simulatedCredits: userRow?.simulated_credits ?? 5000,
+          referralCode: userRow?.referral_code,
+          isAdmin: !!adminRow,
+        };
+        localStorage.setItem("gari_bazar_session_user", JSON.stringify(sessionUser));
+        if (mounted) {
+          setUser((prev: any) => ({ ...(prev || {}), displayName: sessionUser.displayName, photoURL: sessionUser.profilePicture, isAdmin: sessionUser.isAdmin }));
+          setUserMetadata((prev: any) => ({ ...(prev || {}), ...sessionUser }));
+        }
+      } catch (err) {
+        console.warn("OAuth session profile sync failed:", err);
+      }
+    };
+
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
       if (session?.user) {
         const authUser = session.user;
+        if (_event === "SIGNED_IN" && authUser.app_metadata?.provider === "google" && (() => { try { return JSON.parse(localStorage.getItem("gari_bazar_session_user") || "null")?.uid !== authUser.id; } catch { return true; } })()) {
+          setTimeout(() => saveOAuthSessionUser(authUser), 0);
+        }
         setUser((prev: any) => ({
           ...(prev || {}),
           uid: authUser.id,

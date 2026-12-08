@@ -6,6 +6,7 @@ import { SupportedLanguage } from "../types";
 import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
 import { apiUrl } from "../utils/apiBase";
 import { supabase } from "../supabase";
+import { Capacitor } from "@capacitor/core";
 
 
 import { uploadToCloudinary } from "../utils/cloudinary";
@@ -183,6 +184,28 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
     setProfilePhotoFile(file);
     if (profilePhotoPreview) URL.revokeObjectURL(profilePhotoPreview);
     setProfilePhotoPreview(URL.createObjectURL(file));
+  };
+
+  // Google লগইন (ওয়েব): Supabase OAuth। ফিরে এলে App.tsx সেশন ধরে নেয়।
+  // অ্যাপের (Capacitor) ভেতরে Google WebView আটকায়, তাই অ্যাপে বাটন আপাতত লুকানো।
+  const isNativeApp = Capacitor.isNativePlatform();
+  const handleGoogleLogin = async () => {
+    setError("");
+    setLoading(true);
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (oauthError) throw oauthError;
+    } catch (err: any) {
+      console.error(err);
+      setError(language === "bn" ? "Google দিয়ে লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।" : "Could not start Google sign-in. Please try again.");
+      setLoading(false);
+    }
   };
 
   const handlePhoneLogin = async (e: React.FormEvent) => {
@@ -459,6 +482,22 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
                 {language === "bn" ? "লগইন করুন" : "Log In"}
               </button>
             </div>
+            {!isNativeApp && (
+              <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
+                <p className="text-xs text-slate-500 dark:text-slate-400 text-center mb-2">
+                  {language === "bn" ? "অথবা" : "or"}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={loading}
+                  className="w-full py-2.5 px-4 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-bold rounded-xl text-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
+                  {language === "bn" ? "Google দিয়ে চালিয়ে যান" : "Continue with Google"}
+                </button>
+              </div>
+            )}
           </div>
         ) : step === "phone" ? (
           <form onSubmit={resetMode ? handlePhoneReset : phoneAuthMode === "login" ? handlePhoneLogin : handlePhoneSignup} className="space-y-4">

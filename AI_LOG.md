@@ -177,3 +177,4 @@
 2026-12-06 | claude | নোটিফিকেশন পপআপ: লাভ-সহ নতুন লেখা; দেখানো প্রতিদিন ১ বার, মোট ৫ দিন (আগে প্রতি খোলায়) | src/utils/devicePush.ts, src/components/MarketplaceTab.tsx
 
 2026-12-07 | claude | নোটিফিকেশন চালু না থাকলে (না বলা সহ) প্রতিদিন অ্যাপে ঢুকলে একবার পপআপ, ৫ বারের সীমা নেই | src/utils/devicePush.ts, src/components/MarketplaceTab.tsx
+2026-12-08 | claude | ওয়েবে Google লগইন বাটন (Supabase OAuth, অ্যাপে আপাতত লুকানো); Google ইউজারের লোকাল সেশন তৈরি | src/components/AuthModal.tsx, src/App.tsx
