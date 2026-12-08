@@ -179,3 +179,4 @@
 2026-12-07 | claude | নোটিফিকেশন চালু না থাকলে (না বলা সহ) প্রতিদিন অ্যাপে ঢুকলে একবার পপআপ, ৫ বারের সীমা নেই | src/utils/devicePush.ts, src/components/MarketplaceTab.tsx
 2026-12-08 | claude | ওয়েবে Google লগইন বাটন (Supabase OAuth, অ্যাপে আপাতত লুকানো); Google ইউজারের লোকাল সেশন তৈরি | src/components/AuthModal.tsx, src/App.tsx
 2026-12-09 | claude | Google লগইনের পর নাম/ছবি/নম্বর নেওয়ার পাতা (নম্বর না থাকলে) | src/components/CompleteProfileModal.tsx, src/components/AuthModal.tsx, src/App.tsx
+2026-12-09 | claude | My Shop-এ প্রোফাইল এডিট বাটন (ছবি, নাম, নম্বর, ঠিকানা) | src/components/CompleteProfileModal.tsx, src/components/DashboardTab.tsx, src/App.tsx

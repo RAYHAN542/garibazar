@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2, X } from "lucide-react";
 import { SupportedLanguage } from "../types";
+import { CITIES } from "../translations";
 import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
 import { supabase } from "../supabase";
 import { uploadToCloudinary } from "../utils/cloudinary";
@@ -12,7 +13,12 @@ interface CompleteProfileModalProps {
   uid: string;
   initialName?: string;
   initialPicture?: string;
-  onDone: (profile: { name: string; phone: string; profilePicture: string }) => void;
+  // "edit" = My Shop থেকে এডিট (বন্ধ করা যায়, ফোন/শহর আগে থেকে বসানো); "complete" = Google-এর পর প্রথমবার
+  mode?: "complete" | "edit";
+  initialPhone?: string;
+  initialCity?: string;
+  onClose?: () => void;
+  onDone: (profile: { name: string; phone: string; profilePicture: string; city?: string }) => void;
 }
 
 // বাংলা সংখ্যা (০-৯) ইংরেজিতে রূপান্তর
@@ -22,10 +28,12 @@ const toEnglishDigits = (str: string): string => {
 };
 
 // Google দিয়ে প্রথমবার ঢোকার পর নাম, ছবি আর মোবাইল নম্বর নেওয়ার পাতা।
-export function CompleteProfileModal({ isOpen, language, uid, initialName, initialPicture, onDone }: CompleteProfileModalProps) {
+export function CompleteProfileModal({ isOpen, language, uid, initialName, initialPicture, mode = "complete", initialPhone, initialCity, onClose, onDone }: CompleteProfileModalProps) {
   const bn = language === "bn";
+  const isEdit = mode === "edit";
   const [name, setName] = useState(initialName && initialName !== "User" ? initialName : "");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(toEnglishDigits(initialPhone || ""));
+  const [city, setCity] = useState(initialCity || "");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(initialPicture || null);
   const [saving, setSaving] = useState(false);
@@ -58,6 +66,7 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
     setError("");
     const cleanName = sanitizeText(name.trim(), 50);
     const cleanPhone = toEnglishDigits(phone).replace(/\D/g, "");
+    const cleanCity = sanitizeText(city.trim(), 80);
     if (!cleanName) {
       setError(bn ? "আপনার নাম দিন" : "Enter your name");
       return;
@@ -80,9 +89,9 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
       }
       const { error: saveError } = await supabase
         .from("users")
-        .upsert({ uid, name: cleanName, phone: cleanPhone, profile_picture: profilePicture }, { onConflict: "uid" });
+        .upsert({ uid, name: cleanName, phone: cleanPhone, profile_picture: profilePicture, ...(isEdit || cleanCity ? { city: cleanCity || null } : {}) }, { onConflict: "uid" });
       if (saveError) throw saveError;
-      onDone({ name: cleanName, phone: cleanPhone, profilePicture });
+      onDone({ name: cleanName, phone: cleanPhone, profilePicture, ...(isEdit || cleanCity ? { city: cleanCity } : {}) });
     } catch (err: any) {
       console.error("Complete profile failed:", err);
       setError(
@@ -97,9 +106,16 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4">
+      <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4 relative">
+        {isEdit && onClose && (
+          <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <X className="w-5 h-5" />
+          </button>
+        )}
         <div className="text-center">
-          <h2 className="text-xl font-black text-slate-900 dark:text-white">{bn ? "প্রোফাইল সম্পূর্ণ করুন" : "Complete Your Profile"}</h2>
+          <h2 className="text-xl font-black text-slate-900 dark:text-white">
+            {isEdit ? (bn ? "প্রোফাইল এডিট করুন" : "Edit Profile") : (bn ? "প্রোফাইল সম্পূর্ণ করুন" : "Complete Your Profile")}
+          </h2>
           <p className="text-xs text-slate-500 mt-1">{bn ? "ক্রেতারা যোগাযোগ করতে এই তথ্য দেখবে।" : "Buyers will see this to contact you."}</p>
         </div>
 
@@ -137,6 +153,16 @@ export function CompleteProfileModal({ isOpen, language, uid, initialName, initi
           <input type="tel" required value={phone} onChange={(e) => setPhone(toEnglishDigits(e.target.value))}
             className="w-full px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white"
             placeholder="01XXXXXXXXX" />
+        </div>
+
+        <div>
+          <label className="text-[10px] font-bold block mb-1 text-slate-500">{bn ? "ঠিকানা / শহর" : "Address / City"}</label>
+          <input type="text" list="gb-city-options" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80}
+            className="w-full px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+            placeholder={bn ? "যেমন: ঢাকা, মিরপুর" : "e.g. Dhaka, Mirpur"} />
+          <datalist id="gb-city-options">
+            {CITIES.map((c) => <option key={c} value={c} />)}
+          </datalist>
         </div>
 
         <button type="submit" disabled={saving}
