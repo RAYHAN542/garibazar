@@ -180,3 +180,5 @@
 2026-12-08 | claude | ওয়েবে Google লগইন বাটন (Supabase OAuth, অ্যাপে আপাতত লুকানো); Google ইউজারের লোকাল সেশন তৈরি | src/components/AuthModal.tsx, src/App.tsx
 2026-12-09 | claude | Google লগইনের পর নাম/ছবি/নম্বর নেওয়ার পাতা (নম্বর না থাকলে) | src/components/CompleteProfileModal.tsx, src/components/AuthModal.tsx, src/App.tsx
 2026-12-09 | claude | My Shop-এ প্রোফাইল এডিট বাটন (ছবি, নাম, নম্বর, ঠিকানা) | src/components/CompleteProfileModal.tsx, src/components/DashboardTab.tsx, src/App.tsx
+
+2026-12-09 | claude | পোস্ট করার পর বুস্ট পপআপ: হোম নমুনা ছবি + ভিডিও দেখে ও ইনভাইট করে ফ্রি বুস্টের দুটো বাটন (PostBoostPrompt), ServicesPage-এ initialView/preselectId | src/components/PostBoostPrompt.tsx, src/components/ServicesPage.tsx, src/components/AddPartForm.tsx, src/main.tsx

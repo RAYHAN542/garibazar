@@ -38,22 +38,26 @@ export default function ServicesPage({
   listings,
   onLogin,
   onClose,
+  initialView,
+  preselectId,
 }: {
   language: SupportedLanguage;
   user: any;
   listings: PartListing[];
   onLogin: () => void;
   onClose: () => void;
+  initialView?: "list" | "boost" | "invite";
+  preselectId?: string;
 }) {
   const bn = language === "bn";
   const supported = isRewardedSupported();
-  const [view, setView] = useState<View>("list");
-  const viewRef = useRef<View>("list");
+  const [view, setView] = useState<View>(initialView || "list");
+  const viewRef = useRef<View>(initialView || "list");
   const [count, setCount] = useState<number | null>(null);
   const [adReady, setAdReady] = useState(false);
   const [busy, setBusy] = useState<"watch" | "claim" | null>(null);
   const [msg, setMsg] = useState("");
-  const [selectedId, setSelectedId] = useState("");
+  const [selectedId, setSelectedId] = useState(preselectId || "");
   const [boosted, setBoosted] = useState<Set<string>>(new Set());
   const [mine, setMine] = useState<MyPost[] | null>(null);
   const [q, setQ] = useState("");

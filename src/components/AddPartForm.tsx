@@ -639,6 +639,9 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
         });
       }
       window.dispatchEvent(new Event("gari_bazar_refreshed_data"));
+      try {
+        window.dispatchEvent(new CustomEvent("gari:post-success", { detail: { language, uid: sellerUid, listingId: insertedListing.id } }));
+      } catch (_) {}
       onPostSuccess();
     } catch (err: any) {
       console.error("Listing submit failed:", err?.code, err?.message, err);

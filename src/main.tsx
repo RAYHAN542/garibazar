@@ -7,6 +7,7 @@ import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import PlayUpdatePrompt from "./components/PlayUpdatePrompt.tsx";
 import SellerPage from "./components/SellerPage.tsx";
+import PostBoostPrompt from "./components/PostBoostPrompt.tsx";
 import { logger } from "./utils/logger";
 import "./index.css";
 
@@ -103,6 +104,7 @@ createRoot(document.getElementById("root")!).render(
       <App />
       <PlayUpdatePrompt />
       <SellerPage />
+      <PostBoostPrompt />
     </ErrorBoundary>
   </StrictMode>
 );
