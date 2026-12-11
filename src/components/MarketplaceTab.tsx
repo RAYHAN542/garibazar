@@ -352,7 +352,6 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
   ] as const);
   const mainQuickCategories = quickCategories.slice(0, 5);
   const heavyQuickCategory = quickCategories[5];
-  const HeavyIcon = heavyQuickCategory.icon;
   const BRAND_OPTIONS: Record<string, string[]> = {
     quick_car: ["Toyota", "Honda", "Nissan", "Suzuki", "Mitsubishi", "Mazda", "Hyundai", "Subaru"],
     quick_bike: ["Yamaha", "Suzuki", "Honda", "Bajaj", "TVS", "Hero", "Runner", "Lifan"],
@@ -582,71 +581,62 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
           </div>
         </div>
       )}
-      <div className={`grid grid-cols-5 gap-2 mb-2 animate-[slide-down_0.2s_ease-out] ${activeBrandCat ? "hidden" : ""}`}>
-                  {mainQuickCategories.map((item) => {
-                    const ItemIcon = item.icon;
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => { item.onClick(); try { logAnalyticsEvent("select_category", { category: item.id }); } catch (_) {} }}
-                        className={`flex flex-col items-center justify-center gap-1 w-full py-2 rounded-2xl border transition-all duration-150 cursor-pointer ${
-                          item.active
-                            ? "bg-amber-500 border-amber-500 text-slate-950 shadow-md scale-[0.98]"
-                            : "bg-white dark:bg-slate-900 border-slate-150 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-amber-400/50"
-                        }`}
-                      >
-                        <ItemIcon className="w-5 h-5" />
-                        <span className="text-[10px] font-extrabold leading-none whitespace-nowrap">{language === "bn" ? item.bn : item.en}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className={`flex gap-2 mb-3 animate-[slide-down_0.2s_ease-out] ${activeBrandCat ? "hidden" : ""}`}>
-                  <button
-                    onClick={() => { heavyQuickCategory.onClick(); try { logAnalyticsEvent("select_category", { category: heavyQuickCategory.id }); } catch (_) {} }}
-                    className={`flex-1 min-w-0 flex items-center justify-center gap-1 px-1 py-2.5 rounded-2xl border transition-all duration-150 cursor-pointer ${
-                      heavyQuickCategory.active
-                        ? "bg-amber-500 border-amber-500 text-slate-950 shadow-md scale-[0.98]"
-                        : "bg-white dark:bg-slate-900 border-slate-150 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-amber-400/50"
-                    }`}
-                  >
-                    <HeavyIcon className="w-5 h-5 shrink-0" />
-                    <span className="text-[10px] font-extrabold leading-tight text-center">{language === "bn" ? heavyQuickCategory.bn : heavyQuickCategory.en}</span>
-                  </button>
-
-                  {AFFILIATE_SHOPS.map((shop) => (
-                    <a
-                      key={shop.id}
-                      href={shop.url}
-                      target="_blank"
-                      rel="sponsored noopener noreferrer"
-                      onClick={(e) => { e.preventDefault(); try { logAnalyticsEvent("affiliate_click", { shop: shop.id }); } catch (_) {} setIsShopOpen(true); }}
-                      className="flex-1 min-w-0 flex items-center justify-center gap-1 px-1 py-2.5 rounded-2xl border border-orange-500 bg-orange-500 hover:bg-orange-600 text-white shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer"
+      <div className={`grid grid-cols-5 gap-x-1 gap-y-3 mb-3 animate-[slide-down_0.2s_ease-out] ${activeBrandCat ? "hidden" : ""}`}>
+                {[...mainQuickCategories, heavyQuickCategory].map((item) => {
+                  const ItemIcon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => { item.onClick(); try { logAnalyticsEvent("select_category", { category: item.id }); } catch (_) {} }}
+                      className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
                     >
-                      <ShoppingBag className="w-4 h-4 shrink-0" />
-                      <span className="text-[10px] font-extrabold leading-tight text-center">{language === "bn" ? shop.bn : shop.en}</span>
-                    </a>
-                  ))}
+                      <span className={`w-12 h-12 rounded-full flex items-center justify-center ${item.active ? "bg-amber-500 text-slate-950 shadow-md" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}>
+                        <ItemIcon className="w-6 h-6" />
+                      </span>
+                      <span className={`text-[11px] font-bold leading-tight text-center break-words ${item.active ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-400"}`}>{language === "bn" ? item.bn : item.en}</span>
+                    </button>
+                  );
+                })}
 
-                  <button
-                    type="button"
-                    onClick={() => setIsVideoFeedOpen(true)}
-                    className="flex-1 min-w-0 flex items-center justify-center gap-1 px-1 py-2.5 rounded-2xl border border-red-600 bg-red-600 hover:bg-red-700 text-white shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                {AFFILIATE_SHOPS.map((shop) => (
+                  <a
+                    key={shop.id}
+                    href={shop.url}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    onClick={(e) => { e.preventDefault(); try { logAnalyticsEvent("affiliate_click", { shop: shop.id }); } catch (_) {} setIsShopOpen(true); }}
+                    className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
                   >
-                    <Play className="w-4 h-4 shrink-0 fill-white" />
-                    <span className="text-[10px] font-extrabold leading-tight text-center">{language === "bn" ? "গাড়ির ভিডিও দেখুন" : "Watch Videos"}</span>
-                  </button>
+                    <span className="w-12 h-12 rounded-full flex items-center justify-center bg-orange-100 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400">
+                      <ShoppingBag className="w-6 h-6" />
+                    </span>
+                    <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? shop.bn : shop.en}</span>
+                  </a>
+                ))}
 
-                  <button
-                    type="button"
-                    onClick={() => setIsServicesOpen(true)}
-                    className="flex-1 min-w-0 flex items-center justify-center gap-1 px-1 py-2.5 rounded-2xl border border-emerald-600 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md active:scale-[0.98] transition-all duration-150 cursor-pointer"
-                  >
-                    <Gift className="w-4 h-4 shrink-0" />
-                    <span className="text-[10px] font-extrabold leading-tight text-center">{language === "bn" ? "সার্ভিস" : "Services"}</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsVideoFeedOpen(true)}
+                  className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
+                >
+                  <span className="w-12 h-12 rounded-full flex items-center justify-center bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400">
+                    <Play className="w-6 h-6 fill-current" />
+                  </span>
+                  <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? "গাড়ির ভিডিও দেখুন" : "Watch Videos"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsServicesOpen(true)}
+                  className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
+                >
+                  <span className="w-12 h-12 rounded-full flex items-center justify-center bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <Gift className="w-6 h-6" />
+                  </span>
+                  <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? "সার্ভিস" : "Services"}</span>
+                </button>
+              </div>
 
                 {showFilters && (
                   <div className="bg-slate-50 dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl p-3.5 mb-4 space-y-3.5 shadow-xs animate-fade-in text-slate-850 dark:text-slate-200">
