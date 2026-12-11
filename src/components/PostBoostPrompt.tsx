@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { PlayCircle, UserPlus, X } from "lucide-react";
 import { isRewardedSupported } from "../utils/rewardedAds";
 import ServicesPage from "./ServicesPage";
+import { supabase } from "../supabase";
 import type { SupportedLanguage } from "../types";
 
 // হোম পেজের আসল স্ক্রিনশটের উপরের অর্ধেক (public/boost-sample.jpg)
@@ -20,10 +21,22 @@ export default function PostBoostPrompt() {
       const d = e?.detail || {};
       if (!d.uid || !d.listingId) return;
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
+      const started = Date.now();
+      const tick = async () => {
+        // দৈনিক ফ্রী লটারি খোলা থাকলে সেটা বন্ধ হওয়া পর্যন্ত অপেক্ষা (সর্বোচ্চ ২ মিনিট)
+        if (document.getElementById("close-lottery-modal-btn") && Date.now() - started < 120000) {
+          timer = window.setTimeout(tick, 600);
+          return;
+        }
+        // লটারিতে জিতে পোস্ট আগেই বুস্ট হয়ে গেলে এই পপআপ আর দেখানো হবে না
+        try {
+          const { data } = await supabase.from("listings").select("is_ad").eq("id", String(d.listingId)).maybeSingle();
+          if (data && (data as any).is_ad) return;
+        } catch (_) {}
         setInfo({ language: d.language as SupportedLanguage, uid: String(d.uid), listingId: String(d.listingId) });
         setStep("prompt");
-      }, 900);
+      };
+      timer = window.setTimeout(tick, 1300);
     };
     window.addEventListener("gari:post-success", onPosted);
     return () => {
