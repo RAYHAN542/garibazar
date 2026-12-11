@@ -743,7 +743,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
         {mode === "video" && videoSource === "upload" && (
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-2">
-            {language === "bn" ? "ভিডিও যোগ করুন (সর্বোচ্চ ২০ সেকেন্ড) *" : "Add Video (max 20 seconds) *"}
+            {language === "bn" ? "ভিডিও যোগ করুন *" : "Add Video *"}
           </label>
           {video ? (
             <div className="relative rounded-xl overflow-hidden bg-black">
@@ -777,7 +777,7 @@ export function AddPartForm({ language, currentUser, onPostSuccess, onLoginPromp
           ) : (
             <button type="button" onClick={() => videoInputRef.current?.click()} className="w-full py-6 border-2 border-dashed border-red-300 rounded-xl flex flex-col items-center justify-center gap-2 bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100 transition-colors">
               <Video className="w-7 h-7" />
-              <span>{language === "bn" ? "ভিডিও বাছাই করুন (২০ সেকেন্ড)" : "Choose Video (20 sec)"}</span>
+              <span>{language === "bn" ? "ভিডিও বাছাই করুন" : "Choose Video"}</span>
             </button>
           )}
           <input type="file" ref={videoInputRef} onChange={handleVideoSelect} accept="video/*" className="hidden" />

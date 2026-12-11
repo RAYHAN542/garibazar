@@ -556,15 +556,6 @@ export default function VideoFeed({ language, videos, currentUser, onLoginPrompt
           {tabBtn("tips", language === "bn" ? "❓ গাড়ির সমস্যা?" : "❓ Car problem?")}
         </div>
         <div className="flex items-center gap-2">
-          {tab === "sale" && (
-          <button
-            type="button"
-            onClick={() => { setPostViaLink(true); setIsPostOpen(true); }}
-            className="h-9 px-2.5 rounded-full bg-white text-black text-xs font-extrabold flex items-center gap-1 cursor-pointer shadow-md"
-          >
-            🔗 {language === "bn" ? "লিংক" : "Link"}
-          </button>
-        )}
         {tab === "sale" && (
             <button
               type="button"
@@ -672,7 +663,24 @@ export default function VideoFeed({ language, videos, currentUser, onLoginPrompt
             </button>
           </div>
           <div className="p-3 pb-10">
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              <button
+                type="button"
+                onClick={() => setPostViaLink(false)}
+                className={"py-2.5 rounded-xl text-xs font-black cursor-pointer border-2 " + (!postViaLink ? "bg-red-600 text-white border-red-600" : "bg-white text-slate-700 border-slate-300")}
+              >
+                {language === "bn" ? "📹 ভিডিও যোগ করুন" : "📹 Add video"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPostViaLink(true)}
+                className={"py-2.5 rounded-xl text-xs font-black cursor-pointer border-2 " + (postViaLink ? "bg-red-600 text-white border-red-600" : "bg-white text-slate-700 border-slate-300")}
+              >
+                {language === "bn" ? "🔗 ভিডিও লিংক যোগ করুন" : "🔗 Add video link"}
+              </button>
+            </div>
             <AddPartForm
+              key={postViaLink ? "link" : "upload"}
               mode="video"
                 videoSource={postViaLink ? "link" : "upload"}
               language={language}

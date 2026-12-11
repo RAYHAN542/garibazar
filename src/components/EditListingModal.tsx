@@ -320,7 +320,7 @@ export function EditListingModal({
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                {language === "bn" ? "ভিডিও (সর্বোচ্চ ২০ সেকেন্ড)" : "Video (max 20 seconds)"}
+                {language === "bn" ? "ভিডিও" : "Video"}
               </span>
               <button
                 type="button"
