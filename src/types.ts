@@ -19,6 +19,7 @@ export interface PartListing {
   adTier: 'basic' | 'premium' | 'featured' | 'none';
   createdAt: string;
   views: number;
+  commentCount?: number;
   clicks: number;
   location: string; // e.g. Dhaka, Chittagong, Sylhet, Rajshahi, etc.
   sellerId?: string;

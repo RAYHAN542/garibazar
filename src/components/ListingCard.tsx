@@ -1,6 +1,6 @@
 import React from "react";
 import { PartListing, SupportedLanguage } from "../types";
-import { MapPin, Sparkles } from "lucide-react";
+import { MapPin, Sparkles, MessageCircle } from "lucide-react";
 import { ImageWithFallback } from "./ImageWithFallback";
 
 interface ListingCardProps {
@@ -164,6 +164,12 @@ function ListingCardImpl({ listing, language, onViewDetails, onPromoteClick, isA
                 ? `৳${listing.price.toLocaleString("en-IN")}`
                 : (language === "bn" ? "মূল্য জানতে যোগাযোগ করুন" : "Price on Request")}
             </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+            {(listing.commentCount || 0) > 0 && (
+              <span className="flex items-center gap-0.5 text-[11px] font-black text-red-500 bg-white/90 rounded-full px-1.5 py-0.5 leading-none">
+                <MessageCircle className="w-3 h-3" />{listing.commentCount}
+              </span>
+            )}
             {(() => {
               const result = getStarTier(listing.views || 0);
               if (!result) return <span />;
@@ -171,6 +177,7 @@ function ListingCardImpl({ listing, language, onViewDetails, onPromoteClick, isA
                 <EyeStarBadge tier={result.tier} starCount={result.tierIndex + 1} size={15 + result.tierIndex * 1.5} />
               );
             })()}
+          </div>
           </div>
         </div>
       </div>

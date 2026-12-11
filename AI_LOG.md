@@ -184,3 +184,4 @@
 2026-12-09 | claude | পোস্ট করার পর বুস্ট পপআপ: হোম নমুনা ছবি + ভিডিও দেখে ও ইনভাইট করে ফ্রি বুস্টের দুটো বাটন (PostBoostPrompt), ServicesPage-এ initialView/preselectId | src/components/PostBoostPrompt.tsx, src/components/ServicesPage.tsx, src/components/AddPartForm.tsx, src/main.tsx
 
 2026-12-10 | claude | বুস্ট পপআপ: দৈনিক লটারি খোলা থাকলে অপেক্ষা, লটারিতে জিতে বুস্ট হয়ে গেলে আর দেখায় না | src/components/PostBoostPrompt.tsx
+2026-12-10 | claude-chat | মার্কেটের পোস্ট কার্ডে লাল কমেন্ট সংখ্যা (listings.comment_count কলাম + DB ট্রিগার, কমেন্ট থাকলেই দেখায়) | src/utils/listingsApi.ts, src/types.ts, src/components/ListingCard.tsx

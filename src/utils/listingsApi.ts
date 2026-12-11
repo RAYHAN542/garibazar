@@ -45,6 +45,7 @@ function mapRowToListing(row: any): PartListing {
     adTier: row.ad_tier || "none",
     createdAt: row.created_at,
     views: row.views ?? 0,
+    commentCount: row.comment_count ?? 0,
     clicks: row.clicks ?? 0,
     location: row.location,
     sellerId: row.seller_id,
