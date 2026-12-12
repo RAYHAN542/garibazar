@@ -7,7 +7,7 @@ import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
 import { apiUrl } from "../utils/apiBase";
 import { supabase } from "../supabase";
 import { Capacitor } from "@capacitor/core";
-import { startNativeGoogleLogin } from "../utils/nativeGoogleLogin";
+import { startNativeOAuthLogin } from "../utils/nativeGoogleLogin";
 
 
 import { uploadToCloudinary } from "../utils/cloudinary";
@@ -190,17 +190,17 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
   // Google লগইন (ওয়েব): Supabase OAuth। ফিরে এলে App.tsx সেশন ধরে নেয়।
   // অ্যাপের (Capacitor) ভেতরে Google WebView আটকায়, তাই অ্যাপে বাটন আপাতত লুকানো।
   const isNativeApp = Capacitor.isNativePlatform();
-  const handleGoogleLogin = async () => {
+  const handleOAuthLogin = async (provider: "google" | "facebook") => {
     setError("");
     setLoading(true);
     try {
       if (isNativeApp) {
-        await startNativeGoogleLogin();
+        await startNativeOAuthLogin(provider);
         setLoading(false);
         return;
       }
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
+        provider,
         options: {
           redirectTo: window.location.origin,
           queryParams: { prompt: "select_account" },
@@ -209,7 +209,8 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
       if (oauthError) throw oauthError;
     } catch (err: any) {
       console.error(err);
-      setError(language === "bn" ? "Google দিয়ে লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।" : "Could not start Google sign-in. Please try again.");
+      const label = provider === "facebook" ? "Facebook" : "Google";
+      setError(language === "bn" ? label + " দিয়ে লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।" : "Could not start " + label + " sign-in. Please try again.");
       setLoading(false);
     }
   };
@@ -495,12 +496,21 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
                 </p>
                 <button
                   type="button"
-                  onClick={handleGoogleLogin}
+                  onClick={() => handleOAuthLogin("google")}
                   disabled={loading}
                   className="w-full py-2.5 px-4 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-bold rounded-xl text-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
                   {language === "bn" ? "Google দিয়ে চালিয়ে যান" : "Continue with Google"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOAuthLogin("facebook")}
+                  disabled={loading}
+                  className="w-full mt-2 py-2.5 px-4 bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-bold rounded-xl text-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FacebookIcon />}
+                  {language === "bn" ? "Facebook দিয়ে চালিয়ে যান" : "Continue with Facebook"}
                 </button>
               </div>
             )}

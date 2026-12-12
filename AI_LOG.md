@@ -188,3 +188,4 @@
 2026-12-10 | claude-chat | হোমের ক্যাটাগরি/ফিচার বাটন একরকম গোল-আইকন গ্রিডে (৫+৪, সব ৯টা একসাথে দেখা যায়), রঙের গোলমাল বাদ; ফিল্টার ও ভিডিও/শপ/সার্ভিস কাজ আগের কোড থেকেই | src/components/MarketplaceTab.tsx
 2026-12-10 | claude-chat | হোমের আইকন গ্রিড ছোট (৪৮→৪৪px, ফাঁক কম), Heavy Equipment লেবেল ছোট করে এক লাইনে (Heavy Equip.) | src/components/MarketplaceTab.tsx
 2026-12-12 | claude | অ্যাপে Google লগইন: Chrome ট্যাবে খোলে, shop.garibazar.twa://auth-callback দিয়ে ফিরে সেশন বসায় | src/utils/nativeGoogleLogin.ts, AuthModal.tsx, App.tsx, AndroidManifest.xml, package.json
+2026-12-13 | claude | Facebook লগইন বাটন (ওয়েব + অ্যাপ), Google-এর সাথে একই ফ্লো; Meta অ্যাপ GariBazar Login | src/utils/nativeGoogleLogin.ts, AuthModal.tsx, App.tsx

@@ -1069,7 +1069,7 @@ export default function App() {
       if (!mounted) return;
       if (data.session?.user) {
         const authUser = data.session.user;
-        isGoogleUserRef.current = authUser.app_metadata?.provider === "google";
+        isGoogleUserRef.current = ["google", "facebook"].includes(authUser.app_metadata?.provider);
         setUser((prev: any) => ({
           ...(prev || {}),
           uid: authUser.id,
@@ -1113,8 +1113,8 @@ export default function App() {
       if (!mounted) return;
       if (session?.user) {
         const authUser = session.user;
-        isGoogleUserRef.current = authUser.app_metadata?.provider === "google";
-        if (_event === "SIGNED_IN" && authUser.app_metadata?.provider === "google" && (() => { try { return JSON.parse(localStorage.getItem("gari_bazar_session_user") || "null")?.uid !== authUser.id; } catch { return true; } })()) {
+        isGoogleUserRef.current = ["google", "facebook"].includes(authUser.app_metadata?.provider);
+        if (_event === "SIGNED_IN" && ["google", "facebook"].includes(authUser.app_metadata?.provider) && (() => { try { return JSON.parse(localStorage.getItem("gari_bazar_session_user") || "null")?.uid !== authUser.id; } catch { return true; } })()) {
           setTimeout(() => saveOAuthSessionUser(authUser), 0);
         }
         setUser((prev: any) => ({

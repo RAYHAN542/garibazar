@@ -3,22 +3,24 @@ import { Browser } from "@capacitor/browser";
 import { App } from "@capacitor/app";
 import { supabase } from "../supabase";
 
-// Google লগইন অ্যাপের WebView-তে আটকায়, তাই Chrome ট্যাবে খোলা হয়
+// Google/Facebook লগইন অ্যাপের WebView-তে আটকায়, তাই Chrome ট্যাবে খোলা হয়
 // এবং এই লিংক দিয়ে অ্যাপে ফিরে আসে (AndroidManifest-এ intent-filter আছে)।
 export const NATIVE_OAUTH_REDIRECT = "shop.garibazar.twa://auth-callback";
 
-export async function startNativeGoogleLogin(): Promise<void> {
+export async function startNativeOAuthLogin(provider: "google" | "facebook"): Promise<void> {
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
+    provider,
     options: {
       redirectTo: NATIVE_OAUTH_REDIRECT,
       skipBrowserRedirect: true,
-      queryParams: { prompt: "select_account" },
+      queryParams: provider === "google" ? { prompt: "select_account" } : undefined,
     },
   });
   if (error || !data?.url) throw error || new Error("no oauth url");
   await Browser.open({ url: data.url });
 }
+
+export const startNativeGoogleLogin = () => startNativeOAuthLogin("google");
 
 export function registerNativeOAuthListener(onDone?: () => void): () => void {
   if (!Capacitor.isNativePlatform()) return () => {};
@@ -37,7 +39,7 @@ export function registerNativeOAuthListener(onDone?: () => void): () => void {
         await supabase.auth.setSession({ access_token: at, refresh_token: rt });
       }
     } catch (e) {
-      console.warn("Native Google login callback failed");
+      console.warn("Native OAuth login callback failed");
     } finally {
       if (onDone) onDone();
     }
