@@ -7,6 +7,7 @@ import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
 import { apiUrl } from "../utils/apiBase";
 import { supabase } from "../supabase";
 import { Capacitor } from "@capacitor/core";
+import { startNativeGoogleLogin } from "../utils/nativeGoogleLogin";
 
 
 import { uploadToCloudinary } from "../utils/cloudinary";
@@ -193,6 +194,11 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
     setError("");
     setLoading(true);
     try {
+      if (isNativeApp) {
+        await startNativeGoogleLogin();
+        setLoading(false);
+        return;
+      }
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -482,7 +488,7 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
                 {language === "bn" ? "লগইন করুন" : "Log In"}
               </button>
             </div>
-            {!isNativeApp && (
+            {(
               <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
                 <p className="text-xs text-slate-500 dark:text-slate-400 text-center mb-2">
                   {language === "bn" ? "অথবা" : "or"}

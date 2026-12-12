@@ -74,6 +74,7 @@ import { trackAppInstall } from "./utils/trackAppInstall";
 import { searchListings } from "./utils/searchApi";
 import { isAndroidWeb, playStoreUrl } from "./utils/playStore";
 import { requestReviewNow } from "./utils/gariReview";
+import { registerNativeOAuthListener } from "./utils/nativeGoogleLogin";
 
 const isNativeApp = (): boolean => {
   try {
@@ -504,6 +505,8 @@ export default function App() {
     window.addEventListener("gari_open_listing_by_id", onOpenById);
     return () => window.removeEventListener("gari_open_listing_by_id", onOpenById);
   }, []);
+
+  useEffect(() => registerNativeOAuthListener(() => setIsAuthOpen(false)), []);
 
   const [hasOpenedSharedListing, setHasOpenedSharedListing] = useState(false);
   useEffect(() => {

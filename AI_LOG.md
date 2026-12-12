@@ -187,3 +187,4 @@
 2026-12-10 | claude-chat | মার্কেটের পোস্ট কার্ডে লাল কমেন্ট সংখ্যা (listings.comment_count কলাম + DB ট্রিগার, কমেন্ট থাকলেই দেখায়) | src/utils/listingsApi.ts, src/types.ts, src/components/ListingCard.tsx
 2026-12-10 | claude-chat | হোমের ক্যাটাগরি/ফিচার বাটন একরকম গোল-আইকন গ্রিডে (৫+৪, সব ৯টা একসাথে দেখা যায়), রঙের গোলমাল বাদ; ফিল্টার ও ভিডিও/শপ/সার্ভিস কাজ আগের কোড থেকেই | src/components/MarketplaceTab.tsx
 2026-12-10 | claude-chat | হোমের আইকন গ্রিড ছোট (৪৮→৪৪px, ফাঁক কম), Heavy Equipment লেবেল ছোট করে এক লাইনে (Heavy Equip.) | src/components/MarketplaceTab.tsx
+2026-12-12 | claude | অ্যাপে Google লগইন: Chrome ট্যাবে খোলে, shop.garibazar.twa://auth-callback দিয়ে ফিরে সেশন বসায় | src/utils/nativeGoogleLogin.ts, AuthModal.tsx, App.tsx, AndroidManifest.xml, package.json
