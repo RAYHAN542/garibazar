@@ -6,15 +6,17 @@ import { PartListing } from "../types";
 // আগে ফিড শুধু created_at অনুযায়ী নতুন থেকে পুরনো ছিল। এখন:
 //  1. কেউ কোনো গাড়ি/ভিডিও খুললে তার ব্র্যান্ড, মডেল, ধরন আর দাম ফোনে (localStorage)
 //     জমা হয়। লগইন লাগে না, সার্ভারে কিছু যায় না।
-//  2. ফিড তিন ভাগ মিশিয়ে সাজানো হয়: নতুন (৪৮ ঘণ্টার মধ্যে), পছন্দের সাথে মেলে
-//     এমন, আর বাকি পুরনো পোস্ট। ঘুরে ঘুরে একটা করে বসে (নতুন, পছন্দের, নতুন,
-//     পুরনো, পছন্দের, পুরনো), তাই নতুন পোস্ট কখনো চাপা পড়ে না।
-//  3. একই বিক্রেতা বা একই ব্র্যান্ড পরপর ২টার বেশি আসে না।
-//  4. পুরনো আগ্রহ ধীরে ধীরে কমে (৭ দিনে অর্ধেক)।
+//  2. 🆕 (2026-12-10) গত ২৪ ঘণ্টার সব পোস্ট সবার আগে, নতুন থেকে পুরনো ক্রমে।
+//     ইতিহাস থাকুক বা না থাকুক, নতুন পোস্ট কখনো পুরনো পোস্টের পেছনে পড়ে না।
+//  3. বাকি পোস্ট (২৪ ঘণ্টার চেয়ে পুরনো) তিন ভাগ মিশিয়ে সাজানো হয়: নতুন (৪৮ ঘণ্টার
+//     মধ্যে), পছন্দের সাথে মেলে এমন, আর বাকি পুরনো। ঘুরে ঘুরে একটা করে বসে
+//     (নতুন, পছন্দের, নতুন, পুরনো, পছন্দের, পুরনো)।
+//  4. একই বিক্রেতা বা একই ব্র্যান্ড পরপর ২টার বেশি আসে না (মিশ্র অংশে)।
 //  5. নতুন ইউজার (কোনো ইতিহাস নেই) আগের মতোই নতুন থেকে পুরনো দেখে।
 // ---------------------------------------------------------------------------
 
 const STORAGE_KEY = "gb_interest_v1";
+const FRESH_WINDOW_MS = 24 * 60 * 60 * 1000;
 const NEW_WINDOW_MS = 48 * 60 * 60 * 1000;
 const LIKED_MIN_SCORE = 1.5;
 const MAX_KEYS = 40;
@@ -164,9 +166,45 @@ function takeFrom(pool: PartListing[], out: PartListing[]): PartListing {
   return pool.shift() as PartListing;
 }
 
+/** ২৪ ঘণ্টার চেয়ে পুরনো অংশটা নতুন(৪৮ঘ) / পছন্দের / পুরনো ছকে মেশায়। */
+function mixRest(items: PartListing[], it: Interest, now: number): PartListing[] {
+  if (items.length < 4) return items;
+  const pools: Record<Pool, PartListing[]> = { new: [], liked: [], old: [] };
+  const scores = new Map<string, number>();
+  for (const item of items) {
+    const created = new Date(item.createdAt as any).getTime();
+    if (Number.isFinite(created) && now - created <= NEW_WINDOW_MS) {
+      pools.new.push(item);
+      continue;
+    }
+    const sc = scoreItem(item, it);
+    if (sc >= LIKED_MIN_SCORE) {
+      scores.set(item.id, sc);
+      pools.liked.push(item);
+    } else {
+      pools.old.push(item);
+    }
+  }
+  if (pools.liked.length === 0) return items;
+  pools.liked.sort((a, b) => (scores.get(b.id) || 0) - (scores.get(a.id) || 0));
+
+  const out: PartListing[] = [];
+  let slot = 0;
+  while (out.length < items.length) {
+    const want = PATTERN[slot % PATTERN.length];
+    slot++;
+    const order: Pool[] = [want, "new", "liked", "old"];
+    const kind = order.find((k) => pools[k].length > 0);
+    if (!kind) break;
+    out.push(takeFrom(pools[kind], out));
+  }
+  return out;
+}
+
 /**
  * items: আগে থেকেই নতুন থেকে পুরনো সাজানো (sortOrganic)।
- * পছন্দের ইতিহাস না থাকলে বা মেলে এমন কিছু না পেলে items অপরিবর্তিত ফেরত দেয়।
+ * গত ২৪ ঘণ্টার পোস্ট সবার আগে (ইতিহাস থাকুক বা না থাকুক), বাকিগুলো পছন্দের
+ * ইতিহাস অনুযায়ী মেশানো। ইতিহাস না থাকলে items অপরিবর্তিত ফেরত দেয়।
  */
 export function mixFeed(items: PartListing[]): PartListing[] {
   try {
@@ -175,36 +213,15 @@ export function mixFeed(items: PartListing[]): PartListing[] {
     if (Object.keys(it.b).length === 0 && Object.keys(it.m).length === 0) return items;
 
     const now = Date.now();
-    const pools: Record<Pool, PartListing[]> = { new: [], liked: [], old: [] };
-    const scores = new Map<string, number>();
+    const fresh: PartListing[] = [];
+    const rest: PartListing[] = [];
     for (const item of items) {
       const created = new Date(item.createdAt as any).getTime();
-      if (Number.isFinite(created) && now - created <= NEW_WINDOW_MS) {
-        pools.new.push(item);
-        continue;
-      }
-      const sc = scoreItem(item, it);
-      if (sc >= LIKED_MIN_SCORE) {
-        scores.set(item.id, sc);
-        pools.liked.push(item);
-      } else {
-        pools.old.push(item);
-      }
+      if (Number.isFinite(created) && now - created <= FRESH_WINDOW_MS) fresh.push(item);
+      else rest.push(item);
     }
-    if (pools.liked.length === 0) return items;
-    pools.liked.sort((a, b) => (scores.get(b.id) || 0) - (scores.get(a.id) || 0));
-
-    const out: PartListing[] = [];
-    let slot = 0;
-    while (out.length < items.length) {
-      const want = PATTERN[slot % PATTERN.length];
-      slot++;
-      const order: Pool[] = [want, "new", "liked", "old"];
-      const kind = order.find((k) => pools[k].length > 0);
-      if (!kind) break;
-      out.push(takeFrom(pools[kind], out));
-    }
-    return out;
+    const mixed = mixRest(rest, it, now);
+    return fresh.length > 0 ? [...fresh, ...mixed] : mixed;
   } catch (_) {
     return items;
   }
