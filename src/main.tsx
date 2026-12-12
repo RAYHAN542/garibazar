@@ -127,4 +127,6 @@ if (Capacitor.isNativePlatform()) {
   });
 }
 
-startAdPreload();
+// প্রথম স্ক্রিন আসার পর ৩ সেকেন্ড অপেক্ষা: বিজ্ঞাপন SDK চালু হতে CPU লাগে, ধীর ফোনে
+// অ্যাপ খোলার সময় যাতে ভাগ না বসায়।
+setTimeout(() => startAdPreload(), 3000);

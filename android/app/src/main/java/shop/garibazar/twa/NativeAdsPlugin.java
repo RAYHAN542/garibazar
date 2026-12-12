@@ -100,13 +100,15 @@ public class NativeAdsPlugin extends Plugin {
             }
         } catch (Exception ignored) {
         }
-        getActivity().runOnUiThread(() -> {
+        // Google-এর পরামর্শ: MobileAds.initialize() ব্যাকগ্রাউন্ড থ্রেডে চালানো, যাতে মিডিয়েশন
+        // অ্যাডাপ্টার চালু হওয়ার সময় অ্যাপ খোলা আটকে না যায়।
+        new Thread(() -> {
             RequestConfiguration.Builder cfg = new RequestConfiguration.Builder()
                 .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG);
             if (!testIds.isEmpty()) cfg.setTestDeviceIds(testIds);
             MobileAds.setRequestConfiguration(cfg.build());
             MobileAds.initialize(getContext(), status -> call.resolve());
-        });
+        }, "gari-ads-init").start();
     }
 
     /** Play Store থেকে ইনস্টল হলে fromPlayStore=true; sideload/APK হলে false। */
