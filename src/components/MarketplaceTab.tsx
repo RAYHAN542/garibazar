@@ -348,7 +348,7 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
     { id: "quick_parts", icon: Wrench, bn: "পার্টস", en: "Part", active: selectedCategory === "spare_parts", onClick: () => { setSelectedCategory("spare_parts"); setSelectedSubCategory("all"); } },
     { id: "quick_bike", icon: Bike, bn: "বাইক", en: "Bike", active: selectedCategory === "vehicles" && selectedSubCategory === "bike", onClick: () => { setSelectedCategory("vehicles"); setSelectedSubCategory("bike"); } },
     { id: "quick_truck", icon: Truck, bn: "ট্রাক", en: "Truck", active: selectedCategory === "vehicles" && selectedSubCategory === "truck", onClick: () => { setSelectedCategory("vehicles"); setSelectedSubCategory("truck"); } },
-    { id: "quick_heavy", icon: ExcavatorIcon, bn: "হেভি ইকুইপমেন্ট", en: "Heavy Equipment", active: selectedCategory === "vehicles" && selectedSubCategory === "other_heavy_equipment", onClick: () => { setSelectedCategory("vehicles"); setSelectedSubCategory("other_heavy_equipment"); } },
+    { id: "quick_heavy", icon: ExcavatorIcon, bn: "হেভি ইকুই.", en: "Heavy Equip.", active: selectedCategory === "vehicles" && selectedSubCategory === "other_heavy_equipment", onClick: () => { setSelectedCategory("vehicles"); setSelectedSubCategory("other_heavy_equipment"); } },
   ] as const);
   const mainQuickCategories = quickCategories.slice(0, 5);
   const heavyQuickCategory = quickCategories[5];
@@ -581,7 +581,7 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
           </div>
         </div>
       )}
-      <div className={`grid grid-cols-5 gap-x-1 gap-y-3 mb-3 animate-[slide-down_0.2s_ease-out] ${activeBrandCat ? "hidden" : ""}`}>
+      <div className={`grid grid-cols-5 gap-x-1 gap-y-2 mb-2 animate-[slide-down_0.2s_ease-out] ${activeBrandCat ? "hidden" : ""}`}>
                 {[...mainQuickCategories, heavyQuickCategory].map((item) => {
                   const ItemIcon = item.icon;
                   return (
@@ -591,8 +591,8 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                       onClick={() => { item.onClick(); try { logAnalyticsEvent("select_category", { category: item.id }); } catch (_) {} }}
                       className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
                     >
-                      <span className={`w-12 h-12 rounded-full flex items-center justify-center ${item.active ? "bg-amber-500 text-slate-950 shadow-md" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}>
-                        <ItemIcon className="w-6 h-6" />
+                      <span className={`w-11 h-11 rounded-full flex items-center justify-center ${item.active ? "bg-amber-500 text-slate-950 shadow-md" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}>
+                        <ItemIcon className="w-5 h-5" />
                       </span>
                       <span className={`text-[11px] font-bold leading-tight text-center break-words ${item.active ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-400"}`}>{language === "bn" ? item.bn : item.en}</span>
                     </button>
@@ -608,8 +608,8 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                     onClick={(e) => { e.preventDefault(); try { logAnalyticsEvent("affiliate_click", { shop: shop.id }); } catch (_) {} setIsShopOpen(true); }}
                     className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
                   >
-                    <span className="w-12 h-12 rounded-full flex items-center justify-center bg-orange-100 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400">
-                      <ShoppingBag className="w-6 h-6" />
+                    <span className="w-11 h-11 rounded-full flex items-center justify-center bg-orange-100 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400">
+                      <ShoppingBag className="w-5 h-5" />
                     </span>
                     <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? shop.bn : shop.en}</span>
                   </a>
@@ -620,8 +620,8 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                   onClick={() => setIsVideoFeedOpen(true)}
                   className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
                 >
-                  <span className="w-12 h-12 rounded-full flex items-center justify-center bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400">
-                    <Play className="w-6 h-6 fill-current" />
+                  <span className="w-11 h-11 rounded-full flex items-center justify-center bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400">
+                    <Play className="w-5 h-5 fill-current" />
                   </span>
                   <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? "গাড়ির ভিডিও দেখুন" : "Watch Videos"}</span>
                 </button>
@@ -631,8 +631,8 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                   onClick={() => setIsServicesOpen(true)}
                   className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition"
                 >
-                  <span className="w-12 h-12 rounded-full flex items-center justify-center bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                    <Gift className="w-6 h-6" />
+                  <span className="w-11 h-11 rounded-full flex items-center justify-center bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <Gift className="w-5 h-5" />
                   </span>
                   <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? "সার্ভিস" : "Services"}</span>
                 </button>
