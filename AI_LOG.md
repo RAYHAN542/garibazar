@@ -192,3 +192,4 @@
 2026-12-13 | claude-chat | অনলাইন শপ ভিত্তি: listings.shop_info (DB), মূল তালিকা থেকে online_shop বাদ, নতুন ShopProductForm ও ShopMarket (এখনও মার্কেটের বাটনে জোড়া হয়নি) | src/types.ts, src/utils/listingsApi.ts, src/components/ShopProductForm.tsx, src/components/ShopMarket.tsx
 2026-12-13 | claude-chat | Online Shop বাটন এখন নতুন ShopMarket খোলে (পণ্যের গ্রিড, বিক্রেতার ফর্ম, ভেতরে Daraz পেজ); পণ্যে ট্যাপে সাধারণ পোস্ট ডিটেইল | src/components/MarketplaceTab.tsx, src/components/ShopMarket.tsx
 2026-12-13 | claude-chat | নতুন Online Shop শুধু অ্যাডমিনের জন্য; ভিজিটরকে 'নতুন আপডেট শীঘ্রই আসছে' ও Daraz বাটন, Sell বাটন লুকানো | src/components/ShopMarket.tsx
+2026-12-14 | claude | Facebook লগইন বাটন লুকানো (SHOW_FACEBOOK_LOGIN=false), Meta অ্যাপ Live না হওয়া পর্যন্ত | src/utils/nativeGoogleLogin.ts, AuthModal.tsx

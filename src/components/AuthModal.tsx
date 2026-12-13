@@ -7,7 +7,7 @@ import { sanitizeText, validateBanglaPhone } from "../utils/sanitizer";
 import { apiUrl } from "../utils/apiBase";
 import { supabase } from "../supabase";
 import { Capacitor } from "@capacitor/core";
-import { startNativeOAuthLogin } from "../utils/nativeGoogleLogin";
+import { startNativeOAuthLogin, SHOW_FACEBOOK_LOGIN } from "../utils/nativeGoogleLogin";
 
 
 import { uploadToCloudinary } from "../utils/cloudinary";
@@ -503,6 +503,7 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
                   {language === "bn" ? "Google দিয়ে চালিয়ে যান" : "Continue with Google"}
                 </button>
+                {SHOW_FACEBOOK_LOGIN && (
                 <button
                   type="button"
                   onClick={() => handleOAuthLogin("facebook")}
@@ -512,6 +513,7 @@ export function AuthModal({ isOpen, onClose, language, onAuthSuccess }: AuthModa
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FacebookIcon />}
                   {language === "bn" ? "Facebook দিয়ে চালিয়ে যান" : "Continue with Facebook"}
                 </button>
+                )}
               </div>
             )}
           </div>

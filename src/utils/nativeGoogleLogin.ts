@@ -52,3 +52,6 @@ export function registerNativeOAuthListener(onDone?: () => void): () => void {
     if (handle) handle.remove();
   };
 }
+
+// Facebook লগইন বাটন: Meta অ্যাপ Live না হওয়া পর্যন্ত লুকানো। চালু করতে true করুন।
+export const SHOW_FACEBOOK_LOGIN = false;
