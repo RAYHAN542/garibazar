@@ -16,6 +16,7 @@ import { mixFeed, trackInterest } from "../utils/feedRanker";
 import { isNativeDevice, checkPushPerm, syncDeviceToken, requestDevicePush, shouldAutoAsk, recordAsked } from "../utils/devicePush";
 import type { PushPerm } from "../utils/devicePush";
 import ShopPage from "./ShopPage";
+import ShopMarket from "./ShopMarket";
 import ServicesPage from "./ServicesPage";
 import NotificationsInbox from "./NotificationsInbox";
 import { countUnread } from "../utils/notifSeen";
@@ -807,7 +808,7 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                 )}
 
 {isInboxOpen && <NotificationsInbox language={language} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} notifOff={notifOff} onEnable={() => { if (!isNativeDevice()) setIsInboxOpen(false); openNotifSettings(); }} onClose={() => setIsInboxOpen(false)} onSelect={viewListing} onSell={() => setActiveTab("sell")} />}
-{isShopOpen && <ShopPage language={language} isAdmin={isUserAdmin} fallbackUrl={AFFILIATE_SHOPS[0].url} onClose={() => setIsShopOpen(false)} />}
+{isShopOpen && <ShopMarket language={language} isAdmin={isUserAdmin} fallbackUrl={AFFILIATE_SHOPS[0].url} currentUser={user} onClose={() => setIsShopOpen(false)} onViewListing={(l) => viewListing(l)} onLoginPrompt={() => setIsAuthOpen(true)} />}
 {isServicesOpen && <ServicesPage language={language} user={user} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} onLogin={() => { setIsServicesOpen(false); setIsAuthOpen(true); }} onClose={() => setIsServicesOpen(false)} />}
 {isSearchOpen && <SearchPage language={language} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} searchHistory={searchHistory} onSaveHistory={appendSearchHistory} onClose={() => setIsSearchOpen(false)} onSelect={(l) => { viewListing(l); }} />}
 {isVideoFeedOpen && <VideoFeed onPosted={() => setVideoRefresh((n) => n + 1)} onStartChat={onStartChat} isAdmin={isUserAdmin} language={language} videos={feedVideos} currentUser={user} onLoginPrompt={() => setIsAuthOpen(true)} onClose={() => setIsVideoFeedOpen(false)} onSelect={(l) => { setIsVideoFeedOpen(false); viewListing(l); }} />}

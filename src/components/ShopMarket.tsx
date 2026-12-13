@@ -32,7 +32,7 @@ export default function ShopMarket({ language, isAdmin, fallbackUrl, currentUser
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <div className="fixed inset-0 z-[90] bg-slate-50 dark:bg-slate-950 flex flex-col" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="flex items-center justify-between px-4 py-3 bg-orange-500 text-white">
         <h2 className="text-lg font-black">{L("অনলাইন শপ", "Online Shop")}</h2>
         <div className="flex items-center gap-2">
