@@ -16,6 +16,7 @@ import { savedSearchesPayload } from "./savedSearches";
 const DEVICE_KEY = "gb_device_id";
 const ASK_KEY = "gb_notif_ask_v1";
 const NATIVE_PUSH_STATUS_KEY = "gari_bazar_native_push_status";
+const LAST_SENT_KEY = "gb_push_last_sent";
 // নোটিফিকেশন চালু না থাকলে প্রতিদিন অ্যাপে ঢুকলে একবার পপআপ (চালু করলে আর নয়)
 
 export type PushPerm = "granted" | "denied" | "default" | "unsupported";
@@ -93,11 +94,22 @@ export async function syncDeviceToken(force = false): Promise<void> {
     handle = await PushNotifications.addListener("registration", async (token) => {
       try {
         if (token?.value) {
-          await supabase.rpc("register_device_push", {
-            p_device_id: getDeviceId(),
-            p_token: token.value,
-            p_interests: interestsPayload(),
-          });
+          const payload = interestsPayload();
+          const sig = token.value + "|" + JSON.stringify(payload);
+          let skip = false;
+          try {
+            const last = JSON.parse(localStorage.getItem(LAST_SENT_KEY) || "{}");
+            // একই টোকেন ও একই আগ্রহ ৬ ঘণ্টার মধ্যে আবার পাঠানোর দরকার নেই (লগ ও অনুরোধ বাঁচে)
+            skip = last.sig === sig && Date.now() - (Number(last.t) || 0) < 6 * 60 * 60 * 1000;
+          } catch (_) {}
+          if (!skip) {
+            await supabase.rpc("register_device_push", {
+              p_device_id: getDeviceId(),
+              p_token: token.value,
+              p_interests: payload,
+            });
+            try { localStorage.setItem(LAST_SENT_KEY, JSON.stringify({ sig, t: Date.now() })); } catch (_) {}
+          }
           syncedThisSession = true;
         }
       } catch (_) {
@@ -157,6 +169,6 @@ try {
   window.addEventListener("gb:interest-changed", () => {
     if (!isNativeDevice()) return;
     if (interestTimer) clearTimeout(interestTimer);
-    interestTimer = setTimeout(() => { void syncDeviceToken(true); }, 20000);
+    interestTimer = setTimeout(() => { void syncDeviceToken(true); }, 120000); // ২ মিনিট
   });
 } catch (_) {}

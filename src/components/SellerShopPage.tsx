@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { PartListing, SupportedLanguage } from "../types";
 import { X, MapPin, Phone, MessageSquare, ShoppingBag, Search, Sparkles, Loader2, Star } from "lucide-react";
 import { supabase } from "../supabase";
+import { fetchSellerTrust } from "../utils/sellerTrust";
 import { fetchMyListings } from "../utils/listingsApi";
 import { ListingCard } from "./ListingCard";
 
@@ -46,8 +47,7 @@ export function SellerShopPage({
     let alive = true;
     setTrust(null);
     if (!sellerId || sellerId === "unregistered" || sellerId === "demo-seller") return;
-    supabase.rpc("seller_trust", { p_seller: sellerId }).then(({ data }: any) => {
-      const r = Array.isArray(data) ? data[0] : data;
+    fetchSellerTrust(sellerId).then((r: any) => {
       if (alive && r) setTrust({ points: r.points || 0, stars: r.stars || 0, verified: !!r.verified });
     }, () => {});
     return () => { alive = false; };

@@ -7,6 +7,7 @@ import { PartListing, SupportedLanguage } from "../types";
 import { X, MapPin, Sparkles, Play, Flag, ShieldAlert, CheckCircle2, ChevronLeft, ChevronRight, Loader2, ShoppingBag, MessageSquare, Share2, Trash2 } from "lucide-react";
 import { logAnalyticsEvent } from "../utils/analytics";
 import { supabase } from "../supabase";
+import { fetchSellerTrust } from "../utils/sellerTrust";
 import { trackListingClick } from "../utils/counters";
 import { trackInterest } from "../utils/feedRanker";
 import { addModelSearchFromListing } from "../utils/savedSearches";
@@ -88,8 +89,7 @@ export function ListingDetailModal({ listing, language, currentUser, onClose, on
     setSellerTrust(null);
     const sid = (listing as any)?.sellerId;
     if (!sid || sid === "unregistered" || sid === "demo-seller") return;
-    supabase.rpc("seller_trust", { p_seller: sid }).then(({ data }: any) => {
-      const r = Array.isArray(data) ? data[0] : data;
+    fetchSellerTrust(sid).then((r: any) => {
       if (alive && r) setSellerTrust({ stars: r.stars || 0, verified: !!r.verified });
     }, () => {});
     return () => { alive = false; };

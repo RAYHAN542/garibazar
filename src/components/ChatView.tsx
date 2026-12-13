@@ -441,7 +441,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
       .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `participant_b=eq.${currentUser.uid}` }, fetchThreads)
       .subscribe((status) => {
         // Live connection failed (e.g. mobile-network DNS) -- poll instead.
-        if (status !== "SUBSCRIBED" && !threadsPoll) threadsPoll = setInterval(fetchThreads, 8000);
+        if (status !== "SUBSCRIBED" && !threadsPoll) threadsPoll = setInterval(() => { if (!document.hidden) fetchThreads(); }, 30000);
         if (status === "SUBSCRIBED" && threadsPoll) { clearInterval(threadsPoll); threadsPoll = null; }
       });
 
@@ -514,7 +514,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
       .on("postgres_changes", { event: "*", schema: "public", table: "chat_messages", filter: `chat_id=eq.${activeThread.id}` }, fetchMessages)
       .subscribe((status) => {
         // Live connection failed (e.g. mobile-network DNS) -- poll instead.
-        if (status !== "SUBSCRIBED" && !msgPoll) msgPoll = setInterval(fetchMessages, 5000);
+        if (status !== "SUBSCRIBED" && !msgPoll) msgPoll = setInterval(() => { if (!document.hidden) fetchMessages(); }, 12000);
         if (status === "SUBSCRIBED" && msgPoll) { clearInterval(msgPoll); msgPoll = null; }
       });
 
