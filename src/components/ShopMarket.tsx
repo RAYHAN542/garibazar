@@ -21,6 +21,7 @@ export default function ShopMarket({ language, isAdmin, fallbackUrl, currentUser
 
   useEffect(() => {
     let alive = true;
+    if (!isAdmin) { setItems([]); return; }
     setItems(null);
     fetchShopProducts(cat).then((r) => { if (alive) setItems(r); }, () => { if (alive) setItems([]); });
     return () => { alive = false; };
@@ -30,6 +31,31 @@ export default function ShopMarket({ language, isAdmin, fallbackUrl, currentUser
     if (!currentUser?.uid) { if (onLoginPrompt) onLoginPrompt(); return; }
     setFormOpen(true);
   };
+
+  // 🔒 (2026-12-13) নতুন শপ আপাতত শুধু অ্যাডমিনের জন্য; ভিজিটরকে "শীঘ্রই আসছে" (Daraz বাটন থাকে)
+  if (!isAdmin) {
+    return (
+      <div className="fixed inset-0 z-[90] bg-slate-50 dark:bg-slate-950 flex flex-col" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <div className="flex items-center justify-between px-4 py-3 bg-orange-500 text-white">
+          <h2 className="text-lg font-black">{L("অনলাইন শপ", "Online Shop")}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 cursor-pointer"><X className="w-6 h-6" /></button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 py-6">
+          <div className="rounded-2xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-5 text-center">
+            <p className="text-3xl mb-2">🛍️</p>
+            <h3 className="text-lg font-black text-slate-900 dark:text-white">{L("নতুন আপডেট শীঘ্রই আসছে", "New update coming soon")}</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+              {L("গাড়ি ও বাইকের পার্টস, এক্সেসরিজ এখানে সবাই বিক্রি করতে পারবে, আর ক্রেতা সরাসরি কল বা চ্যাটে কিনবে। আর কিছুদিন অপেক্ষা করুন।", "Soon everyone will be able to sell car and bike parts and accessories here. Buyers will call or chat the seller directly.")}
+            </p>
+          </div>
+          <button type="button" onClick={() => setDarazOpen(true)} className="mt-4 w-full flex items-center justify-between px-4 py-3 rounded-2xl border border-orange-300 dark:border-orange-500/40 bg-orange-50 dark:bg-orange-500/10 text-orange-700 dark:text-orange-400 font-bold text-sm cursor-pointer">
+            <span>{L("Daraz-এর সেরা পণ্য দেখুন", "See top picks on Daraz")}</span><ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+        {darazOpen && <ShopPage language={language} isAdmin={isAdmin} fallbackUrl={fallbackUrl} onClose={() => setDarazOpen(false)} />}
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[90] bg-slate-50 dark:bg-slate-950 flex flex-col" style={{ paddingTop: "env(safe-area-inset-top)" }}>
