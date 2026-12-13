@@ -46,6 +46,7 @@ function mapRowToListing(row: any): PartListing {
     createdAt: row.created_at,
     views: row.views ?? 0,
     commentCount: row.comment_count ?? 0,
+    shopInfo: row.shop_info ?? undefined,
     clicks: row.clicks ?? 0,
     location: row.location,
     sellerId: row.seller_id,
@@ -89,6 +90,7 @@ export interface CategoryFilters {
 // asks Postgres for rows that already match, so the very first page is full
 // of real results regardless of how old or rare that category is.
 function applyCategoryFilters(query: any, filters?: CategoryFilters) {
+  query = query.neq("category", "online_shop");
   if (!filters) return query;
   if (filters.category === "vehicles") {
     query = query.eq("category", "vehicles");
@@ -338,4 +340,12 @@ export async function fetchListingById(id: string): Promise<PartListing | null> 
   if (error) throw error;
   if (!data) return null;
   return mapRowToListing(data);
+}
+
+export async function fetchShopProducts(subCategory?: string, limit = 60): Promise<PartListing[]> {
+  let q: any = supabase.from("listings").select("*").eq("is_deleted", false).eq("category", "online_shop").or("is_sold.is.null,is_sold.eq.false");
+  if (subCategory && subCategory !== "all") q = q.eq("sub_category", subCategory);
+  const { data, error } = await q.order("created_at", { ascending: false }).limit(limit);
+  if (error) throw error;
+  return (data || []).map(mapRowToListing);
 }

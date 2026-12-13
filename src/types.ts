@@ -20,6 +20,7 @@ export interface PartListing {
   createdAt: string;
   views: number;
   commentCount?: number;
+  shopInfo?: ShopInfo;
   clicks: number;
   location: string; // e.g. Dhaka, Chittagong, Sylhet, Rajshahi, etc.
   sellerId?: string;
@@ -86,4 +87,14 @@ export interface TranslationSet {
   statsViews: string;
   statsAds: string;
   statsTotalSales: string;
+}
+
+export interface ShopInfo {
+  condition?: "new" | "used";
+  oldPrice?: number;
+  stock?: number;
+  fits?: string;
+  delivery?: string;
+  payment?: string[];
+  warranty?: string;
 }
