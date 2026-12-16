@@ -137,6 +137,11 @@ function ListingCardImpl({ listing, language, onViewDetails, onPromoteClick, isA
           height={340}
         />
 
+        {listing.isSold && (<>
+          <div className="absolute inset-0 bg-slate-900/45 z-[5]" />
+          <span className="absolute top-1.5 left-1.5 bg-red-600 text-white font-black text-[10px] px-2 py-0.5 rounded shadow z-10">{language === "bn" ? "বিক্রিত" : "SOLD"}</span>
+        </>)}
+
         {isAd && (
           <span className="absolute top-1.5 right-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded shadow-sm flex items-center gap-0.5 z-10">
             <Sparkles className="w-2 h-2 fill-white text-white shrink-0" />

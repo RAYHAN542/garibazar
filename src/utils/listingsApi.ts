@@ -91,6 +91,7 @@ export interface CategoryFilters {
 // of real results regardless of how old or rare that category is.
 function applyCategoryFilters(query: any, filters?: CategoryFilters) {
   query = query.neq("category", "online_shop");
+  query = query.not("is_sold", "is", true);
   if (!filters) return query;
   if (filters.category === "vehicles") {
     query = query.eq("category", "vehicles");
@@ -345,6 +346,14 @@ export async function fetchListingById(id: string): Promise<PartListing | null> 
 export async function fetchShopProducts(subCategory?: string, limit = 60): Promise<PartListing[]> {
   let q: any = supabase.from("listings").select("*").eq("is_deleted", false).eq("category", "online_shop").or("is_sold.is.null,is_sold.eq.false");
   if (subCategory && subCategory !== "all") q = q.eq("sub_category", subCategory);
+  const { data, error } = await q.order("created_at", { ascending: false }).limit(limit);
+  if (error) throw error;
+  return (data || []).map(mapRowToListing);
+}
+
+export async function fetchSoldListings(beforeCreatedAt?: string, limit = 40): Promise<PartListing[]> {
+  let q: any = supabase.from("listings").select("*").eq("is_deleted", false).eq("is_sold", true).neq("category", "online_shop");
+  if (beforeCreatedAt) q = q.lt("created_at", beforeCreatedAt);
   const { data, error } = await q.order("created_at", { ascending: false }).limit(limit);
   if (error) throw error;
   return (data || []).map(mapRowToListing);

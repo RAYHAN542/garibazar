@@ -18,6 +18,7 @@ import type { PushPerm } from "../utils/devicePush";
 import ShopPage from "./ShopPage";
 import ShopMarket from "./ShopMarket";
 import ServicesPage from "./ServicesPage";
+import SoldListingsPage from "./SoldListingsPage";
 import NotificationsInbox from "./NotificationsInbox";
 import { countUnread } from "../utils/notifSeen";
 
@@ -213,6 +214,7 @@ const [isSearchOpen, setIsSearchOpen] = useState(false);
 const [isVideoFeedOpen, setIsVideoFeedOpen] = useState(false);
 const [isShopOpen, setIsShopOpen] = useState(false);
 const [isServicesOpen, setIsServicesOpen] = useState(false);
+const [isSoldOpen, setIsSoldOpen] = useState(false);
 const [isInboxOpen, setIsInboxOpen] = useState(false);
 const [notifTick, setNotifTick] = useState(0);
 useEffect(() => {
@@ -637,6 +639,10 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
                   </span>
                   <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? "সার্ভিস" : "Services"}</span>
                 </button>
+                <button type="button" onClick={() => setIsSoldOpen(true)} className="flex flex-col items-center gap-1.5 w-full cursor-pointer active:scale-95 transition">
+                  <span className="w-11 h-11 rounded-full flex items-center justify-center bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400"><Check className="w-5 h-5" /></span>
+                  <span className="text-[11px] font-bold leading-tight text-center break-words text-slate-600 dark:text-slate-400">{language === "bn" ? "বিক্রিত" : "Sold"}</span>
+                </button>
               </div>
 
                 {showFilters && (
@@ -810,6 +816,7 @@ const feedListings = spotlightFiller ? feedItems.slice(1) : feedItems;
 {isInboxOpen && <NotificationsInbox language={language} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} notifOff={notifOff} onEnable={() => { if (!isNativeDevice()) setIsInboxOpen(false); openNotifSettings(); }} onClose={() => setIsInboxOpen(false)} onSelect={viewListing} onSell={() => setActiveTab("sell")} />}
 {isShopOpen && <ShopMarket language={language} isAdmin={isUserAdmin} fallbackUrl={AFFILIATE_SHOPS[0].url} currentUser={user} onClose={() => setIsShopOpen(false)} onViewListing={(l) => viewListing(l)} onLoginPrompt={() => setIsAuthOpen(true)} />}
 {isServicesOpen && <ServicesPage language={language} user={user} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} onLogin={() => { setIsServicesOpen(false); setIsAuthOpen(true); }} onClose={() => setIsServicesOpen(false)} />}
+{isSoldOpen && <SoldListingsPage language={language} onClose={() => setIsSoldOpen(false)} onSelect={(l) => { setIsSoldOpen(false); viewListing(l); }} />}
 {isSearchOpen && <SearchPage language={language} listings={[...adListings, ...listings.filter((l) => !adListings.some((a) => a.id === l.id))]} searchHistory={searchHistory} onSaveHistory={appendSearchHistory} onClose={() => setIsSearchOpen(false)} onSelect={(l) => { viewListing(l); }} />}
 {isVideoFeedOpen && <VideoFeed onPosted={() => setVideoRefresh((n) => n + 1)} onStartChat={onStartChat} isAdmin={isUserAdmin} language={language} videos={feedVideos} currentUser={user} onLoginPrompt={() => setIsAuthOpen(true)} onClose={() => setIsVideoFeedOpen(false)} onSelect={(l) => { setIsVideoFeedOpen(false); viewListing(l); }} />}
                 {isNotifModalOpen && isNativeDevice() && (
