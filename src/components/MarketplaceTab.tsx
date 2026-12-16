@@ -307,7 +307,8 @@ const feedItems = useMemo(() => {
   const woven: PartListing[] = shuffled.map((id) => byId.get(id) as PartListing);
   const mixedOlder = sortBy === "latest" && searchQuery.trim().length === 0 ? mixFeed(woven) : woven;
   ref.ids = [...fresh, ...kept, ...mixedOlder.map((i) => i.id)];
-  return ref.ids.map((id) => byId.get(id) as PartListing);
+  const out = ref.ids.map((id) => byId.get(id) as PartListing);
+  return [...out.filter((i) => !i.isSold), ...out.filter((i) => i.isSold)];
 }, [filteredListings, spotlightIds, sortBy, searchQuery, selectedCategory, selectedSubCategory, selectedBrand, selectedCity]);
 // প্রতি পাতায় ২০টা আসে, কিন্তু ভিডিও/স্পনসরড পোস্ট গ্রিডে লুকানো থাকে; দৃশ্যমান পোস্ট কম হলে নিজে থেকে আরো আনি (সর্বোচ্চ ৩ বার)।
 const autoFillTries = useRef(0);
