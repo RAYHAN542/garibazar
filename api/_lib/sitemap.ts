@@ -64,7 +64,7 @@ export async function sitemapHandler(req: any, res: any) {
       for (let from = 0; from < MAX_LISTINGS; from += PAGE_SIZE) {
         const { data, error } = await supabase
           .from("listings")
-          .select("id, created_at")
+          .select("id, created_at, price, images")
           .eq("is_deleted", false)
           .or("is_sold.is.null,is_sold.eq.false")
           .order("created_at", { ascending: false })
@@ -76,7 +76,10 @@ export async function sitemapHandler(req: any, res: any) {
         if (!data || data.length < PAGE_SIZE) break;
       }
 
-      listingUrls = rows.map((row: any) => {
+      // 🔎 (2026-12-16) শুধু দাম আছে + ২টা বা বেশি ছবি আছে এমন পোস্ট সাইটম্যাপে (গুগল যেন ভালো পেজে মনোযোগ দেয়)। ভালো পোস্ট ১০০টার কম হলে নিরাপত্তার জন্য সব পোস্টই থাকবে।
+      const good = rows.filter((r: any) => Number(r.price) > 0 && Array.isArray(r.images) && r.images.length >= 2);
+      const picked = good.length >= 100 ? good : rows;
+      listingUrls = picked.map((row: any) => {
         let lastmod: string | undefined;
         try {
           if (row.created_at) lastmod = new Date(row.created_at).toISOString().slice(0, 10);
