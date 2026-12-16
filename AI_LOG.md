@@ -200,3 +200,4 @@
 2026-12-16 | claude | notify_sold_listing ট্রিগার ঠিক: আগে is_sold=true পোস্টের যেকোনো UPDATE-এ বিক্রির পুশ যেত (৪৮৬ আপডেটে স্প্যাম), এখন শুধু false→true ও auto_sold না হলে; ট্রিগার সাময়িক বন্ধ করে আবার চালু | DB only
 2026-12-16 | claude | বিক্রিত তালিকা (branch ai-claude/sold-list, merge হয়নি): মূল ফিড থেকে is_sold পোস্ট বাদ, কার্ডে লাল বিক্রিত ব্যাজ, হোমে নতুন বিক্রিত বাটন ও পেজ | src/utils/listingsApi.ts, src/components/ListingCard.tsx, src/components/MarketplaceTab.tsx, src/components/SoldListingsPage.tsx
 2026-12-16 | claude | আগের বিক্রিত-পেজ ও বাটন বাদ দেওয়া হলো (মালিক চাননি); এখন বিক্রিত পোস্ট ফিডে থাকে কিন্তু সবার নিচে (লাইভ আগে, বিক্রিত পরে), কার্ডে লাল বিক্রিত ব্যাজ | src/utils/listingsApi.ts, src/components/MarketplaceTab.tsx, src/components/ListingCard.tsx
+2026-12-16 | claude | সাইটম্যাপে শুধু দাম>0 ও ২+ ছবিওয়ালা পোস্ট (১৯৭৪ থেকে প্রায় ৭৪৯), ভালো পোস্ট <১০০ হলে সব; branch ai-claude/sitemap-quality | api/_lib/sitemap.ts
