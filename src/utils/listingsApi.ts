@@ -91,7 +91,6 @@ export interface CategoryFilters {
 // of real results regardless of how old or rare that category is.
 function applyCategoryFilters(query: any, filters?: CategoryFilters) {
   query = query.neq("category", "online_shop");
-  query = query.not("is_sold", "is", true);
   if (!filters) return query;
   if (filters.category === "vehicles") {
     query = query.eq("category", "vehicles");
@@ -160,16 +159,18 @@ export async function fetchMoreListings(beforeCreatedAt: string, limit = 20, fil
 // তারপর প্রতি চাপে পরের limit-টা আনা হয়। তালিকা শেষ না হওয়া পর্যন্ত কোনো পোস্ট দ্বিতীয়বার আসে না,
 // আর কোনো পোস্ট বাদও পড়ে না, তাই সব পোস্ট সমান সুযোগ পায়। নতুন-পুরনো স্বাভাবিকভাবেই মিশে যায়।
 let fairBag: { key: string; ids: string[]; pos: number } | null = null;
+let fairSoldIds = new Set<string>();
 
 async function loadFairIds(filters?: CategoryFilters): Promise<string[]> {
   const all: string[] = [];
+  fairSoldIds = new Set<string>();
   for (let from = 0; from < 5000; from += 1000) {
-    let q: any = supabase.from("listings").select("id").eq("is_deleted", false);
+    let q: any = supabase.from("listings").select("id, is_sold").eq("is_deleted", false);
     q = applyCategoryFilters(q, filters);
     const { data, error } = await q.order("created_at", { ascending: false }).range(from, from + 999);
     if (error) throw error;
     const rows = data || [];
-    rows.forEach((r: any) => all.push(String(r.id)));
+    rows.forEach((r: any) => { all.push(String(r.id)); if (r.is_sold) fairSoldIds.add(String(r.id)); });
     if (rows.length < 1000) break;
   }
   return all;
@@ -185,6 +186,9 @@ export async function fetchMoreListingsFair(beforeCreatedAt: string, limit = 20,
       ids[i] = ids[j];
       ids[j] = t;
     }
+    const liveIds = ids.filter((x) => !fairSoldIds.has(x));
+    const soldIds = ids.filter((x) => fairSoldIds.has(x));
+    ids.splice(0, ids.length, ...liveIds, ...soldIds);
     fairBag = { key, ids, pos: 0 };
   }
   const bag = fairBag;
@@ -346,14 +350,6 @@ export async function fetchListingById(id: string): Promise<PartListing | null> 
 export async function fetchShopProducts(subCategory?: string, limit = 60): Promise<PartListing[]> {
   let q: any = supabase.from("listings").select("*").eq("is_deleted", false).eq("category", "online_shop").or("is_sold.is.null,is_sold.eq.false");
   if (subCategory && subCategory !== "all") q = q.eq("sub_category", subCategory);
-  const { data, error } = await q.order("created_at", { ascending: false }).limit(limit);
-  if (error) throw error;
-  return (data || []).map(mapRowToListing);
-}
-
-export async function fetchSoldListings(beforeCreatedAt?: string, limit = 40): Promise<PartListing[]> {
-  let q: any = supabase.from("listings").select("*").eq("is_deleted", false).eq("is_sold", true).neq("category", "online_shop");
-  if (beforeCreatedAt) q = q.lt("created_at", beforeCreatedAt);
   const { data, error } = await q.order("created_at", { ascending: false }).limit(limit);
   if (error) throw error;
   return (data || []).map(mapRowToListing);
