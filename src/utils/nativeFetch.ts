@@ -20,6 +20,7 @@ const NATIVE_HOSTS = new Set([
   "garibazar.shop",
   "www.garibazar.shop",
   "opppnxkrnhyzjzbbiity.supabase.co",
+  "cache.garibazar.shop",
 ]);
 
 function toBase64(buf: ArrayBuffer): string {

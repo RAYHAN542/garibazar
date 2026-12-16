@@ -1,4 +1,5 @@
 import { supabase } from "../supabase";
+import { supabasePublic } from "../supabasePublic";
 import { PartListing } from "../types";
 
 // ---------------------------------------------------------------------------
@@ -119,7 +120,7 @@ function applyCategoryFilters(query: any, filters?: CategoryFilters) {
 
 export async function fetchInitialListings(limit = INITIAL_FETCH_LIMIT, filters?: CategoryFilters): Promise<ListingsPage> {
   fairBag = null; // রিফ্রেশ/ফিল্টার বদলালে নতুন করে ঘোটানো হবে
-  let query = supabase
+  let query = supabasePublic
     .from("listings")
     .select("*")
     .eq("is_deleted", false);
@@ -137,7 +138,7 @@ export async function fetchInitialListings(limit = INITIAL_FETCH_LIMIT, filters?
 }
 
 export async function fetchMoreListings(beforeCreatedAt: string, limit = 20, filters?: CategoryFilters): Promise<ListingsPage> {
-  let query = supabase
+  let query = supabasePublic
     .from("listings")
     .select("*")
     .eq("is_deleted", false)
@@ -165,7 +166,7 @@ async function loadFairIds(filters?: CategoryFilters): Promise<string[]> {
   const all: string[] = [];
   fairSoldIds = new Set<string>();
   for (let from = 0; from < 5000; from += 1000) {
-    let q: any = supabase.from("listings").select("id, is_sold").eq("is_deleted", false);
+    let q: any = supabasePublic.from("listings").select("id, is_sold").eq("is_deleted", false);
     q = applyCategoryFilters(q, filters);
     const { data, error } = await q.order("created_at", { ascending: false }).range(from, from + 999);
     if (error) throw error;
@@ -196,7 +197,7 @@ export async function fetchMoreListingsFair(beforeCreatedAt: string, limit = 20,
   bag.pos += chunk.length;
   let listings: PartListing[] = [];
   if (chunk.length > 0) {
-    const { data, error } = await supabase.from("listings").select("*").eq("is_deleted", false).in("id", chunk);
+    const { data, error } = await supabasePublic.from("listings").select("*").eq("is_deleted", false).in("id", chunk);
     if (error) {
       bag.pos -= chunk.length;
       throw error;
@@ -252,7 +253,7 @@ const AD_POOL_MIN_LIMIT = 300;
 // 🎬 "গাড়ির ভিডিও দেখুন" ফিডের জন্য: ডাটাবেস থেকে সরাসরি ভিডিওওয়ালা পোস্ট (নতুন থেকে পুরনো)।
 // আগে ফিড শুধু হোমপেজে লোড হওয়া ২০টা পোস্টের মধ্য থেকে ভিডিও খুঁজত, তাই নতুন পোস্ট এলে পুরনো ভিডিও হারিয়ে যেত।
 export async function fetchVideoListings(limit = 60): Promise<PartListing[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from("listings")
     .select("*")
     .eq("is_deleted", false)
@@ -267,7 +268,7 @@ export async function fetchVideoListings(limit = 60): Promise<PartListing[]> {
 }
 
 export async function fetchAdListings(limit = 20): Promise<PartListing[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from("listings")
     .select("*")
     .eq("is_deleted", false)
