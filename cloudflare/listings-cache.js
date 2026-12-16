@@ -1,4 +1,4 @@
-// GariBazar listings cache -- Cloudflare Worker
+// GariBazar listings cache -- Cloudflare Worker (deployed as gb-listings-cache, domain cache.garibazar.shop)
 //
 // Why: every app open reads the public listings from Supabase, and each of those
 // reads counts as Supabase "egress" (free plan: 5 GB). This Worker sits in front
@@ -9,12 +9,10 @@
 //  - Only GET /rest/v1/listings is served. Everything else is 404 (not an open proxy).
 //  - The user's login token is never forwarded; the request always goes as the public
 //    (anon) role. listings are public-read anyway (RLS policy listings_select_all).
-//  - Cache key = full URL (filters, cursor, limit all included).
-//  - Needs a CUSTOM DOMAIN on the zone (e.g. cache.garibazar.shop). The Cache API does
-//    nothing on *.workers.dev, so there it would pass through without caching.
-//
-// Deploy: Cloudflare dashboard -> Workers & Pages -> Create -> Hello World -> Deploy ->
-// Edit code -> paste this file -> Deploy -> Settings -> Domains & Routes -> Add custom domain.
+//  - Cache key = full URL (filters, cursor, limit all included). The Accept header does
+//    not matter: lists are always fetched as JSON; only single-object requests
+//    (pgrst.object) skip the cache.
+//  - Needs a CUSTOM DOMAIN on the zone. The Cache API does nothing on *.workers.dev.
 
 const ORIGIN = "https://opppnxkrnhyzjzbbiity.supabase.co";
 const TTL = 30; // seconds a page stays fresh at the edge
@@ -45,9 +43,9 @@ export default {
       return new Response("not found", { status: 404, headers: corsHeaders(request) });
     }
 
-    const accept = request.headers.get("Accept") || "application/json";
-    // Only plain JSON lists are cached. Single-object requests pass straight through.
-    const cacheable = accept.includes("application/json") && !accept.includes("pgrst.object");
+    const accept = request.headers.get("Accept") || "";
+    const cacheable = !accept.includes("pgrst.object");
+    const upAccept = cacheable ? "application/json" : accept;
 
     const target = ORIGIN + url.pathname + url.search;
     const cache = caches.default;
@@ -66,7 +64,7 @@ export default {
 
     const key = env.SUPABASE_KEY || ANON_KEY;
     const up = await fetch(target, {
-      headers: { apikey: key, Authorization: "Bearer " + key, Accept: accept },
+      headers: { apikey: key, Authorization: "Bearer " + key, Accept: upAccept },
     });
 
     const h = corsHeaders(request);
