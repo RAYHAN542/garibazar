@@ -193,3 +193,6 @@
 2026-12-13 | claude-chat | Online Shop বাটন এখন নতুন ShopMarket খোলে (পণ্যের গ্রিড, বিক্রেতার ফর্ম, ভেতরে Daraz পেজ); পণ্যে ট্যাপে সাধারণ পোস্ট ডিটেইল | src/components/MarketplaceTab.tsx, src/components/ShopMarket.tsx
 2026-12-13 | claude-chat | নতুন Online Shop শুধু অ্যাডমিনের জন্য; ভিজিটরকে 'নতুন আপডেট শীঘ্রই আসছে' ও Daraz বাটন, Sell বাটন লুকানো | src/components/ShopMarket.tsx
 2026-12-14 | claude | Facebook লগইন বাটন লুকানো (SHOW_FACEBOOK_LOGIN=false), Meta অ্যাপ Live না হওয়া পর্যন্ত | src/utils/nativeGoogleLogin.ts, AuthModal.tsx
+2026-12-16 | claude-chat | register_device_push কমানো: শুধু টোকেন/সেভ-সার্চ বদলালে সাথে সাথে, ব্র্যান্ড-মডেল ক্রম বদলালে ঘণ্টায় ১ বার, না বদলালে দিনে ১ বার; সেশনে টোকেন একবারই register() থেকে (ওজন-মাত্র বদলে আর যায় না) | src/utils/devicePush.ts
+2026-12-16 | claude-chat | users.fcm_token PATCH: একই uid+টোকেন ২৪ ঘণ্টায় একবার | src/hooks/usePushNotifications.ts
+2026-12-16 | claude-chat | চ্যাট ও গ্রুপ চ্যাটের polling লিক ঠিক (চ্যানেল বন্ধের CLOSED-এ নতুন interval বসত), realtime রিফেচ debounce, লুকানো ট্যাবে poll বন্ধ, গ্রুপ poll ৫s থেকে ১০s | src/components/ChatView.tsx, src/components/GroupChat.tsx

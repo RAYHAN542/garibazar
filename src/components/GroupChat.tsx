@@ -68,6 +68,11 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
   useEffect(() => {
     let active = true;
     let poll: ReturnType<typeof setInterval> | null = null;
+    let pollDebounce: ReturnType<typeof setTimeout> | null = null;
+    const scheduleFetch = () => {
+      if (!active || pollDebounce) return;
+      pollDebounce = setTimeout(() => { pollDebounce = null; if (active) fetchMessages(); }, 400);
+    };
     let first = true;
     const fetchMessages = async () => {
       const { data, error: err } = await supabase
@@ -94,14 +99,14 @@ export default function GroupChat({ currentUser, language, onBack, onOpenProfile
     fetchMessages();
     const channel = supabase
       .channel("group-chat-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "group_messages" }, fetchMessages)
+      .on("postgres_changes", { event: "*", schema: "public", table: "group_messages" }, scheduleFetch)
       .subscribe((status: string) => {
-        if (status !== "SUBSCRIBED" && !poll) poll = setInterval(fetchMessages, 5000);
+        if (!active) return; if (status !== "SUBSCRIBED" && !poll) poll = setInterval(() => { if (active && !document.hidden) fetchMessages(); }, 10000);
         if (status === "SUBSCRIBED" && poll) { clearInterval(poll); poll = null; }
       });
     return () => {
       active = false;
-      if (poll) clearInterval(poll);
+      if (poll) { clearInterval(poll); poll = null; } if (pollDebounce) { clearTimeout(pollDebounce); pollDebounce = null; }
       supabase.removeChannel(channel);
     };
   }, [limit]);

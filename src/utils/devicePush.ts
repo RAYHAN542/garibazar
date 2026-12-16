@@ -80,8 +80,68 @@ export async function checkPushPerm(): Promise<PushPerm> {
 
 let syncing = false;
 let syncedThisSession = false;
+let sessionToken = "";
+let retryTimer: any = null;
 
-/** অনুমতি থাকলে ডিভাইসের টোকেন + আগ্রহ সার্ভারে জমা দেয়। force=true হলে এই সেশনে আবারও। */
+// register_device_push কখন যাবে (রিকোয়েস্ট ও লগ বাঁচানোর নিয়ম):
+//  - টোকেন বা সেভ-সার্চ বদলালে: সাথে সাথে
+//  - পছন্দের ব্র্যান্ড-মডেলের তালিকা বা ক্রম সত্যিই বদলালে: ঘণ্টায় সর্বোচ্চ ১ বার
+//  - কিছুই না বদলালে: দিনে ১ বার (সার্ভারে ৬০ দিন না এলে ডিভাইস বাদ পড়ে)
+// শুধু ভিউয়ের ওজন বাড়লে কিছু পাঠানো হয় না, কারণ সার্ভারের matching_devices দেখে শুধু
+// ব্র্যান্ডের তালিকা, মডেলের ক্রম (ওজন ২ বা বেশি) আর সেভ-সার্চ।
+const CHANGED_GAP_MS = 60 * 60 * 1000;
+const SAME_GAP_MS = 24 * 60 * 60 * 1000;
+
+function coarseSig(p: any): string {
+  const b = Object.keys((p && p.b) || {}).sort();
+  const m = Object.entries(((p && p.m) || {}) as Record<string, number>)
+    .sort((x, y) => (Number(y[1]) - Number(x[1])) || (x[0] < y[0] ? -1 : 1))
+    .map(([k, v]) => k + (Number(v) >= 2 ? "!" : ""));
+  return JSON.stringify([b, m, p && p.v]);
+}
+
+function readLast(): { sig: string; ss: string; t: number; token: string } {
+  try {
+    const o = JSON.parse(localStorage.getItem(LAST_SENT_KEY) || "{}");
+    return { sig: String(o.sig || ""), ss: String(o.ss || ""), t: Number(o.t) || 0, token: String(o.token || "") };
+  } catch (_) {
+    return { sig: "", ss: "", t: 0, token: "" };
+  }
+}
+
+function scheduleRetry(ms: number) {
+  if (retryTimer) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    void syncDeviceToken(true);
+  }, Math.min(ms + 1000, 2 * 60 * 60 * 1000));
+}
+
+async function pushToServer(token: string): Promise<void> {
+  const payload = interestsPayload();
+  const sig = coarseSig(payload);
+  const ss = JSON.stringify((payload as any).ss || []);
+  const last = readLast();
+  const age = Date.now() - last.t;
+  const mustNow = token !== last.token || ss !== last.ss;
+  if (!mustNow) {
+    const changed = sig !== last.sig;
+    const gap = changed ? CHANGED_GAP_MS : SAME_GAP_MS;
+    if (age < gap) {
+      if (changed) scheduleRetry(gap - age);
+      return;
+    }
+  }
+  const { error } = await supabase.rpc("register_device_push", {
+    p_device_id: getDeviceId(),
+    p_token: token,
+    p_interests: payload,
+  });
+  if (error) return;
+  try { localStorage.setItem(LAST_SENT_KEY, JSON.stringify({ sig, ss, t: Date.now(), token })); } catch (_) {}
+}
+
+/** অনুমতি থাকলে ডিভাইসের টোকেন + আগ্রহ সার্ভারে জমা দেয় (নিয়ম ওপরে)। force=true হলে এই সেশনে আবারও চেষ্টা। */
 export async function syncDeviceToken(force = false): Promise<void> {
   if (!isNativeDevice() || syncing) return;
   if (syncedThisSession && !force) return;
@@ -89,27 +149,19 @@ export async function syncDeviceToken(force = false): Promise<void> {
   try {
     const perm = await PushNotifications.checkPermissions();
     if (perm.receive !== "granted") return;
-    // handle আলাদা ভেরিয়েবলে রাখা হলো, যাতে নিজের ইনিশিয়ালাইজারে নিজেকে ডাকার টাইপ-সমস্যা না হয়
+    // টোকেন সেশনে একবারই ফোন থেকে নিই। বারবার register() ডাকলে registration ইভেন্ট ছুটে
+    // usePushNotifications-এর users টেবিলের PATCH-ও বারবার চলত।
+    if (sessionToken) {
+      await pushToServer(sessionToken);
+      syncedThisSession = true;
+      return;
+    }
     let handle: { remove: () => Promise<void> } | null = null;
     handle = await PushNotifications.addListener("registration", async (token) => {
       try {
         if (token?.value) {
-          const payload = interestsPayload();
-          const sig = token.value + "|" + JSON.stringify(payload);
-          let skip = false;
-          try {
-            const last = JSON.parse(localStorage.getItem(LAST_SENT_KEY) || "{}");
-            // একই টোকেন ও একই আগ্রহ ৬ ঘণ্টার মধ্যে আবার পাঠানোর দরকার নেই (লগ ও অনুরোধ বাঁচে)
-            skip = last.sig === sig && Date.now() - (Number(last.t) || 0) < 6 * 60 * 60 * 1000;
-          } catch (_) {}
-          if (!skip) {
-            await supabase.rpc("register_device_push", {
-              p_device_id: getDeviceId(),
-              p_token: token.value,
-              p_interests: payload,
-            });
-            try { localStorage.setItem(LAST_SENT_KEY, JSON.stringify({ sig, t: Date.now() })); } catch (_) {}
-          }
+          sessionToken = token.value;
+          await pushToServer(token.value);
           syncedThisSession = true;
         }
       } catch (_) {

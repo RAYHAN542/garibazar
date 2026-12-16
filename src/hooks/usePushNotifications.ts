@@ -29,11 +29,22 @@ export function usePushNotifications(uid: string | null | undefined) {
         handles.push(
           await PushNotifications.addListener("registration", async (token) => {
             if (cancelled || !token?.value) return;
+            // একই ইউজার+টোকেন ২৪ ঘণ্টায় একবারই users টেবিলে সেভ
+            const savedKey = String(uid) + "|" + token.value;
+            try {
+              const sv = JSON.parse(localStorage.getItem("gb_fcm_saved_v1") || "{}");
+              if (sv.k === savedKey && Date.now() - (Number(sv.t) || 0) < 24 * 60 * 60 * 1000) return;
+            } catch (_) {}
             try {
               await supabase
                 .from("users")
                 .update({ fcm_token: token.value })
-                .eq("uid", uid);
+                .eq("uid", uid)
+                .then(({ error }) => {
+                  if (!error) {
+                    try { localStorage.setItem("gb_fcm_saved_v1", JSON.stringify({ k: savedKey, t: Date.now() })); } catch (_) {}
+                  }
+                });
             } catch (e) {
               console.warn("Failed to save FCM token:", e);
             }

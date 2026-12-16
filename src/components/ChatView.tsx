@@ -435,20 +435,26 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
     fetchThreads();
 
     let threadsPoll: ReturnType<typeof setInterval> | null = null;
+    let threadsDebounce: ReturnType<typeof setTimeout> | null = null;
+    // একটা মেসেজে chats সারি বদলায়, দুই চ্যানেলেই ইভেন্ট আসে: ৭০০ms-এর মধ্যে যত ইভেন্ট, রিফেচ একবারই
+    const scheduleFetchThreads = () => {
+      if (!active || threadsDebounce) return;
+      threadsDebounce = setTimeout(() => { threadsDebounce = null; if (active) fetchThreads(); }, 700);
+    };
     const channel = supabase
       .channel(`chats-list-${currentUser.uid}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `participant_a=eq.${currentUser.uid}` }, fetchThreads)
-      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `participant_b=eq.${currentUser.uid}` }, fetchThreads)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `participant_a=eq.${currentUser.uid}` }, scheduleFetchThreads)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `participant_b=eq.${currentUser.uid}` }, scheduleFetchThreads)
       .subscribe((status) => {
         // Live connection failed (e.g. mobile-network DNS) -- poll instead.
-        if (status !== "SUBSCRIBED" && !threadsPoll) threadsPoll = setInterval(() => { if (!document.hidden) fetchThreads(); }, 30000);
+        if (!active) return; if (status !== "SUBSCRIBED" && !threadsPoll) threadsPoll = setInterval(() => { if (active && !document.hidden) fetchThreads(); }, 30000);
         if (status === "SUBSCRIBED" && threadsPoll) { clearInterval(threadsPoll); threadsPoll = null; }
       });
 
 
     return () => {
       active = false;
-      if (threadsPoll) clearInterval(threadsPoll);
+      if (threadsPoll) { clearInterval(threadsPoll); threadsPoll = null; } if (threadsDebounce) { clearTimeout(threadsDebounce); threadsDebounce = null; }
       supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -505,16 +511,21 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
     fetchMessages();
 
     let msgPoll: ReturnType<typeof setInterval> | null = null;
+    let msgDebounce: ReturnType<typeof setTimeout> | null = null;
+    const scheduleFetchMessages = () => {
+      if (!active || msgDebounce) return;
+      msgDebounce = setTimeout(() => { msgDebounce = null; if (active) fetchMessages(); }, 250);
+    };
     const channel = supabase
       .channel(`chat-messages-${activeThread.id}`)
       .on("broadcast", { event: "msg_deleted" }, (p: any) => {
         const did = p?.payload?.id;
         if (did) setMessages((prev) => prev.filter((m) => m.id !== did));
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "chat_messages", filter: `chat_id=eq.${activeThread.id}` }, fetchMessages)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chat_messages", filter: `chat_id=eq.${activeThread.id}` }, scheduleFetchMessages)
       .subscribe((status) => {
         // Live connection failed (e.g. mobile-network DNS) -- poll instead.
-        if (status !== "SUBSCRIBED" && !msgPoll) msgPoll = setInterval(() => { if (!document.hidden) fetchMessages(); }, 12000);
+        if (!active) return; if (status !== "SUBSCRIBED" && !msgPoll) msgPoll = setInterval(() => { if (active && !document.hidden) fetchMessages(); }, 12000);
         if (status === "SUBSCRIBED" && msgPoll) { clearInterval(msgPoll); msgPoll = null; }
       });
 
@@ -522,7 +533,7 @@ export function ChatView({ currentUser, language, onLoginPrompt, initialListingT
     chatChannelRef.current = channel;
     return () => {
       active = false;
-      if (msgPoll) clearInterval(msgPoll);
+      if (msgPoll) { clearInterval(msgPoll); msgPoll = null; } if (msgDebounce) { clearTimeout(msgDebounce); msgDebounce = null; }
       chatChannelRef.current = null;
       supabase.removeChannel(channel);
     };
