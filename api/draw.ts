@@ -17,8 +17,8 @@ const getTodayInDhaka = (): string => {
 
 // জেতার সম্ভাবনা ঠিক ১০ জনের মধ্যে ১ জন (১০%)। ক্রিপ্টো-সিকিউর random ব্যবহার করা হচ্ছে
 // যাতে ক্লায়েন্ট সাইড থেকে ম্যানিপুলেট করা সম্ভব না হয় — পুরো ড্র সার্ভারেই হয়।
-const WIN_CHANCE_DENOMINATOR = 10;
-const BOOST_DAYS_OPTIONS = [1, 2];
+const MONTH_PRIZE_DENOMINATOR = 100; // ১% সম্ভাবনায় ১ মাসের পুরস্কার
+const LOTTERY_BOOST_DAYS = 7; // প্রতিবার ঘোরালেই ৭ দিন ফ্রী বুস্ট
 
 // 🎬 Rewarded ad বুস্ট: ভিডিও গণনা ও দাবি সার্ভারেই হয়।
 const REWARD_MIN_GAP_SECONDS = 10;
@@ -249,24 +249,35 @@ export default async function handler(req: any, res: any) {
     }
 
     // 4. Draw — exactly 1-in-10 (10%) chance, server-side crypto RNG
-    const roll = randomInt(0, WIN_CHANCE_DENOMINATOR); // 0..9
-    const win = roll === 0;
+    const roll = randomInt(0, MONTH_PRIZE_DENOMINATOR); // 0..99
+    const win = true; // প্রতিবার ঘোরালেই জেতা
+    let days = LOTTERY_BOOST_DAYS;
+    let isMonth = false;
 
-    let adExpiresAt: string | null = null;
-    let days = 0;
-    if (win) {
-      days = BOOST_DAYS_OPTIONS[randomInt(0, BOOST_DAYS_OPTIONS.length)];
-      adExpiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-      const { error: boostErr } = await supabase
-        .from("listings")
-        .update({ is_ad: true, ad_tier: "featured", ad_expires_at: adExpiresAt })
-        .eq("id", listingRow.id);
-      if (boostErr) {
-        console.error("lottery draw: failed to apply boost:", boostErr.message);
-        return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
-      }
+    const adExpiresAt = new Date(Date.now() + LOTTERY_BOOST_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    const { error: boostErr } = await supabase
+      .from("listings")
+      .update({ is_ad: true, ad_tier: "featured", ad_expires_at: adExpiresAt })
+      .eq("id", listingRow.id);
+    if (boostErr) {
+      console.error("lottery draw: failed to apply boost:", boostErr.message);
+      return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });
     }
 
+    // ১ মাসের পুরস্কার: জীবনে একবারই (free_boost_grants-এ সারি থাকা মানেই আগে জিতেছে)
+    if (roll === 0) {
+      const { data: prevGrant } = await supabase.from("free_boost_grants").select("uid").eq("uid", uid).maybeSingle();
+      if (!prevGrant) {
+        const until = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        const { error: grantErr } = await supabase.from("free_boost_grants").insert({ uid, until });
+        if (!grantErr) {
+          isMonth = true;
+          days = 30;
+        } else if ((grantErr as any).code !== "23505") {
+          console.error("lottery draw: grant insert error:", grantErr.message);
+        }
+      }
+    }
     // Audit trail for admin visibility
     const { error: auditErr } = await supabase.from("lottery_draws").insert({
       uid,
@@ -274,6 +285,8 @@ export default async function handler(req: any, res: any) {
         listingId: listingRow.id,
         listingTitle: listingRow.title || "",
         win,
+        days,
+        month: isMonth,
         date: today,
         createdAt: new Date().toISOString(),
       },
@@ -282,7 +295,7 @@ export default async function handler(req: any, res: any) {
       console.error("lottery draw: failed to write audit row:", auditErr.message);
     }
 
-    return res.status(200).json({ win, days, adExpiresAt });
+    return res.status(200).json({ win, days, adExpiresAt, month: isMonth });
   } catch (err: any) {
     console.error("lottery draw failed:", err);
     return res.status(500).json({ error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।" });

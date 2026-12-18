@@ -24,7 +24,7 @@ const getTodayInDhaka = (): string => {
 // ---- Spin wheel geometry ----
 const WHEEL_SEGMENTS = 14;
 // ঘরের ধরন: 1 = ১ দিন, 2 = ২ দিন, 0 = আবার চেষ্টা
-const SEGMENT_DAYS = [1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0];
+const SEGMENT_DAYS = [7, 7, 7, 7, 7, 30, 7, 7, 7, 7, 7, 7, 7, 7];
 const SEGMENT_ANGLE = 360 / WHEEL_SEGMENTS;
 const SPIN_DURATION_MS = 4200;
 const WAIT_LOOP_MS = 1000;
@@ -128,7 +128,7 @@ export function LotteryModal({ isOpen, onClose, language, currentUser, userMetad
       }
 
       onUsed?.();
-      const landingIndex = data.win ? pickWinIndex(data.days === 2 ? 2 : 1) : pickRandomLosingIndex();
+      const landingIndex = data.win ? pickWinIndex(data.days === 30 ? 30 : 7) : pickRandomLosingIndex();
 
       // চাকাটা ঠিক যেখানে ঘুরছিল (continuous loop) সেখান থেকেই, কোনো ঝাঁকুনি ছাড়াই,
       // আসল ফলাফলের দিকে মসৃণভাবে ধীরে ধীরে থামানো হচ্ছে।
@@ -149,7 +149,7 @@ export function LotteryModal({ isOpen, onClose, language, currentUser, userMetad
       });
 
       spinTimeoutRef.current = setTimeout(() => {
-        setWonDays(data.days === 2 ? 2 : 1); setResult(data.win ? "win" : "lose");
+        setWonDays(data.days === 30 ? 30 : 7); setResult(data.win ? "win" : "lose");
         setSpinning(false);
       }, SPIN_DURATION_MS);
     } catch (err: any) {
@@ -195,7 +195,7 @@ export function LotteryModal({ isOpen, onClose, language, currentUser, userMetad
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-sm max-w-xs">
               {language === "bn"
-                ? (wonDays === 2 ? "আপনার প্রোডাক্টটি এখন ২ দিনের জন্য ফ্রী ফিচার্ড বিজ্ঞাপন!" : "আপনার প্রোডাক্টটি এখন ১ দিনের জন্য ফ্রী ফিচার্ড বিজ্ঞাপন!")
+                ? (wonDays === 30 ? "🎁 ১ মাস ফ্রী বুস্ট জিতেছেন! এখন থেকে ১ মাস আপনার প্রতিটি নতুন পোস্ট ৭ দিনের জন্য ফ্রী ফিচার্ড বিজ্ঞাপন হবে। আজকের পোস্টটিও ৭ দিনের জন্য বুস্ট হয়েছে।" : "আপনার প্রোডাক্টটি এখন ৭ দিনের জন্য ফ্রী ফিচার্ড বিজ্ঞাপন!")
                 : `Your listing is now live as a free Featured ad for the next ${wonDays} day${wonDays > 1 ? "s" : ""}!`}
             </p>
             <button
@@ -259,7 +259,7 @@ export function LotteryModal({ isOpen, onClose, language, currentUser, userMetad
                   return (
                     <div key={i} className="absolute inset-0" style={{ transform: `rotate(${angle}deg)` }}>
                       <span className="absolute top-3 left-1/2 -translate-x-1/2 text-white font-black text-[11px] leading-tight text-center whitespace-nowrap drop-shadow">
-                        {SEGMENT_DAYS[i] === 1 ? "১ দিন" : SEGMENT_DAYS[i] === 2 ? "২ দিন" : "আবার চেষ্টা"}
+                        {SEGMENT_DAYS[i] === 30 ? "১ মাস" : "৭ দিন"}
                       </span>
                     </div>
                   );
@@ -275,8 +275,8 @@ export function LotteryModal({ isOpen, onClose, language, currentUser, userMetad
 
             <p className="text-slate-500 dark:text-slate-450 text-xs text-center leading-relaxed px-2">
               {language === "bn"
-                ? "প্রতি ১০ জনের মধ্যে ১ জন র‍্যান্ডম বিজয়ী হন — জিতলে আপনার প্রোডাক্ট ১ বা ২ দিনের জন্য ফ্রী ফিচার্ড বিজ্ঞাপন হিসেবে লাইভ হয়ে যাবে।"
-                : `1 in 10 people randomly win — winners get their listing live as a free Featured ad for 1 or 2 days.`}
+                ? "প্রতিদিন একবার ঘোরান — প্রতিবারই আপনার প্রোডাক্ট ৭ দিনের জন্য ফ্রী ফিচার্ড বিজ্ঞাপন! ভাগ্য ভালো হলে ১ মাস ফ্রী বুস্টও জিততে পারেন।"
+                : `Spin once a day — every spin boosts your listing as a free Featured ad for 7 days, with a small chance to win a full month of free boosts!`}
             </p>
 
             {error && (
