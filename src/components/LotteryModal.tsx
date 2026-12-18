@@ -169,7 +169,11 @@ export function LotteryModal({ isOpen, onClose, language, currentUser, userMetad
   };
 
   const gradientStops = Array.from({ length: WHEEL_SEGMENTS })
-    .map((_, i) => `${SEGMENT_COLORS[i % 2]} ${i * SEGMENT_ANGLE}deg ${(i + 1) * SEGMENT_ANGLE}deg`)
+    .map((_, i) =>
+      SEGMENT_DAYS[i] === 30
+        ? `#4c1d95 ${i * SEGMENT_ANGLE}deg, #c026d3 ${(i + 1) * SEGMENT_ANGLE}deg`
+        : `${SEGMENT_COLORS[i % 2]} ${i * SEGMENT_ANGLE}deg ${(i + 1) * SEGMENT_ANGLE}deg`
+    )
     .join(", ");
 
   return (
@@ -258,8 +262,15 @@ export function LotteryModal({ isOpen, onClose, language, currentUser, userMetad
                   const angle = i * SEGMENT_ANGLE + SEGMENT_ANGLE / 2;
                   return (
                     <div key={i} className="absolute inset-0" style={{ transform: `rotate(${angle}deg)` }}>
-                      <span className="absolute top-3 left-1/2 -translate-x-1/2 text-white font-black text-[11px] leading-tight text-center whitespace-nowrap drop-shadow">
-                        {SEGMENT_DAYS[i] === 30 ? "১ মাস" : "৭ দিন"}
+                      <span
+                        className={
+                          SEGMENT_DAYS[i] === 30
+                            ? "absolute top-2 left-1/2 -translate-x-1/2 text-yellow-300 font-black text-[13px] leading-tight text-center whitespace-nowrap"
+                            : "absolute top-3 left-1/2 -translate-x-1/2 text-white font-black text-[11px] leading-tight text-center whitespace-nowrap drop-shadow"
+                        }
+                        style={SEGMENT_DAYS[i] === 30 ? { textShadow: "0 0 8px rgba(253,224,71,0.9), 0 1px 2px rgba(0,0,0,0.6)" } : undefined}
+                      >
+                        {SEGMENT_DAYS[i] === 30 ? "👑 ১ মাস" : "৭ দিন"}
                       </span>
                     </div>
                   );
