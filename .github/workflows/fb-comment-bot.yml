@@ -24,6 +24,7 @@ jobs:
           MAX_REPLIES: "20"
           MAX_OTHER: "10"
           FB_SYSTEM_TOKEN: ${{ secrets.FB_SYSTEM_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DRY_RUN: ${{ vars.FB_BOT_LIVE == 'true' && 'false' || 'true' }}
       - name: Auto post car listing
         if: always()
